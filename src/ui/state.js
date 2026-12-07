@@ -6,7 +6,6 @@ const RASHI_IDS = Array.from({ length: 12 }, (_, i) => String(i));
 /** Allowed values for each persisted setting; the first is the default. */
 export const CHOICES = {
   chart:    ['clock', 'north', 'south', 'east'],
-  orient:   ['lagna', 'fixed'],
   lagna:    ['now', ...RASHI_IDS],
   moon:     ['transit', ...RASHI_IDS],
   outer:    ['no', 'yes'],

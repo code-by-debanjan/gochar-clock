@@ -85,8 +85,8 @@ Forced Mobile or Tablet on a large screen narrows the page to 440 px or 900 px, 
 
 | Style | Reads as | House 1 |
 |---|---|---|
-| Clock | A zodiac wheel; grahas at their exact degree; nakshatra ring; Lagna line | Tinted segment; in Lagna orientation it is on the left (the eastern horizon) |
-| North Indian | Diamond chart; houses fixed; sign numbers 1–12 | Top diamond, always |
+| Clock | A single Lagna zodiac wheel with Mesha at the top; grahas at their exact degree; nakshatra ring; Lagna line | Tinted segment |
+| North Indian | Diamond chart; houses fixed; sign numbers 1–12 and rashi names | Top diamond, always |
 | South Indian | 4×4 grid; signs fixed with Meena top-left | Tinted box with a diagonal mark in its corner |
 | East Indian | 3×3 grid with split corners; signs fixed, Mesha top-middle, counter-clockwise | Tinted region |
 

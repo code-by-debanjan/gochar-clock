@@ -14,7 +14,6 @@ export function renderSouth(model) {
     s += `<rect x="${x}" y="${y}" width="${CELL}" height="${CELL}" fill="${house === 1 ? model.tint : 'var(--surface)'}" stroke="var(--line)" stroke-width="1.2"><title>${RASHIS[sign].name}: house ${house}</title></rect>`;
     if (house === 1) s += `<line x1="${x}" y1="${y + 24}" x2="${x + 24}" y2="${y}" stroke="var(--turmeric)" stroke-width="2"/>`;
     s += `<text x="${x + (house === 1 ? 20 : 6)}" y="${y + 14}" font-size="10" fill="var(--muted)">${RASHIS[sign].name}</text>`;
-    s += `<text x="${x + CELL - 6}" y="${y + 14}" text-anchor="end" font-size="10" font-weight="700" fill="var(--turmeric)">${house}</text>`;
     s += renderItems(itemsInSign(model, sign), x + CELL / 2, y + 58, 2);
   });
   s += `<rect x="${CELL}" y="${CELL}" width="${2 * CELL}" height="${2 * CELL}" fill="var(--disc)" stroke="var(--line)" stroke-width="1.2"/>`;

@@ -18,6 +18,6 @@ test('listeners receive only the keys that changed', () => {
   const store = createStore('');
   let got = null;
   store.subscribe((changed) => { got = [...changed]; });
-  store.set({ chart: 'north', orient: 'lagna' });
+  store.set({ chart: 'north', lagna: 'now' });
   assert.deepEqual(got, ['chart']);
 });

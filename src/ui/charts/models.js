@@ -16,13 +16,11 @@ export function buildChartModels(positions, state, { ayanamsaName, ayanamsaDeg }
   const h1 = house1Signs(positions, state);
   const asc = positions.ascendant;
   const base = { grahas: positions.grahas, ascendant: asc, moonLon: moon.lon };
-  const lagnaRef = state.orient === 'fixed' ? 90 : state.lagna === 'now' ? asc.lon : h1.lagna * 30 + 15;
-
   const lagna = {
     ...base,
     house1: h1.lagna,
     tint: 'var(--turmeric-soft)',
-    ref: lagnaRef,
+    ref: 90,
     label: `Lagna chart, house 1 in ${RASHIS[h1.lagna].name}`,
     info: [
       { text: fmtClock(state.t), size: 28, weight: 500 },

@@ -1,4 +1,4 @@
-// Chart: style, house 1 for each chart, clock orientation, outer planets.
+// Chart: style, house 1 for each chart, outer planets.
 import { h, field, group, selectEl } from '../dom.js';
 import { RASHIS } from '../../astro/index.js';
 
@@ -12,22 +12,17 @@ export function mountChartSettings(container, store) {
     options: [['now', 'Rising sign now'], ...rashiOptions('Lagna: ')] });
   const moon = selectEl({ id: 'moonFrom', value: s.moon, onChange: (v) => store.set({ moon: v }),
     options: [['transit', 'Transit Moon sign'], ...rashiOptions('Janma rashi: ')] });
-  const orient = selectEl({ id: 'orient', value: s.orient, onChange: (v) => store.set({ orient: v }),
-    options: [['lagna', 'House 1 on the left'], ['fixed', 'Mesha at the top']] });
   const outer = selectEl({ id: 'outer', value: s.outer, onChange: (v) => store.set({ outer: v }),
     options: [['no', 'No'], ['yes', 'Yes']] });
 
-  const orientField = field('Clock orientation', orient);
   container.append(group('g-chart', 'Chart',
     h('div', { class: 'field-grid' },
       field('Chart style', style),
       field('Lagna chart, house 1', lagna),
       field('Moon chart, house 1', moon),
-      orientField,
       field('Show Uranus, Neptune, Pluto', outer))));
 
   const sync = (st) => {
-    orientField.classList.toggle('hidden', st.chart !== 'clock');
     lagna.disabled = st.chart !== 'north';
     moon.disabled = st.chart !== 'north';
   };

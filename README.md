@@ -1,7 +1,7 @@
 # Gochar Clock
 
 A live Vedic transit (gochar) clock. It shows where the grahas are right now in the sidereal zodiac, counted from the
-Lagna and from the Moon, in Clock, North Indian, South Indian and East Indian chart styles. Everything is computed in the
+Lagna and from the Moon, in North Indian, South Indian and East Indian chart styles, or as a single Lagna clock. Everything is computed in the
 browser; there is no server and no API key.
 
 ## Quick start
@@ -24,10 +24,11 @@ Requires Node 20.19 or newer.
 
 ## Features
 
-- **Two charts.** House 1 of the Lagna chart is either the sign rising now or any rashi you choose. House 1 of the Moon chart
+- **Lagna and Moon charts.** House 1 of the Lagna chart is either the sign rising now or any rashi you choose. House 1 of the Moon chart
   is either the transit Moon's sign or your Janma rashi. These choices can be changed in the North Indian style;
   they remain selected when switching to another style.
-- **Four chart styles.** These are Clock, North Indian, South Indian and East Indian. In every style, the chosen rashi is house 1.
+- **Four chart styles.** These are Clock (the default), North Indian, South Indian and East Indian. The Clock shows only
+  the Lagna chart, with Mesha at the top. In every style, the chosen rashi is house 1.
 - **Moment controls.** Step by ±1 hour, day, week, month or year. You can also pick any date, or fast-forward at up to
   a year per second.
 - **Graha table.** The Default view shows positions now and each graha's next sign change. The Weekly, Monthly and

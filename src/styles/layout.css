@@ -13,6 +13,7 @@
 .dot.off { background: var(--turmeric); }
 
 .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-bottom: 32px; }
+.charts.single-chart { grid-template-columns: minmax(0, 640px); justify-content: center; }
 .charts figure { margin: 0; }
 .charts figcaption { margin-bottom: 8px; }
 .charts figcaption h2 { margin: 0; }

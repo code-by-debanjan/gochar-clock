@@ -30,9 +30,18 @@ export function renderNorth(model) {
     // Diamonds hold two chips per row at their centre. Top/bottom triangles are wide (two per row);
     // side triangles are tall and narrow (one per row, nudged towards the centre).
     const wide = diamond || Math.abs(c[1] - inner[1]) > Math.abs(c[0] - inner[0]);
-    const [nx, ny] = lerp(inner, c, diamond ? 0.3 : wide ? 0.36 : 0.3);
+    let [nx, ny] = lerp(inner, c, diamond ? 0.3 : 0.36);
+    let anchor = 'middle';
+    if (!wide) {
+      nx = c[0] < O[0] ? 6 : S - 6;
+      ny = c[1] < O[1] ? 65 : S - 65;
+      anchor = c[0] < O[0] ? 'start' : 'end';
+    } else if (diamond && c[0] !== O[0]) {
+      nx = c[0];
+      ny = c[1] - 42;
+    }
     const [ix, iy] = diamond || wide ? c : lerp(c, inner, 0.18);
-    s += `<text x="${f2(nx)}" y="${f2(ny)}" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="700" fill="var(--turmeric)">${sign + 1}</text>`;
+    s += `<text class="rashi-label" x="${f2(nx)}" y="${f2(ny)}" text-anchor="${anchor}" dominant-baseline="middle" font-size="8.5" fill="var(--muted)"><tspan font-weight="700" fill="var(--turmeric)">${sign + 1}</tspan> ${RASHIS[sign].name}</text>`;
     s += renderItems(itemsInSign(model, sign), ix, iy, wide ? 2 : 1);
   });
   s += textBlock(model.info, S / 2, S + 14 + infoH / 2, S);
