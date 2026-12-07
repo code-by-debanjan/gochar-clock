@@ -1,0 +1,18 @@
+/* Element defaults: typography, form controls, focus. */
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body { font-family: var(--font-body); font-size: 16px; line-height: 1.5; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 400; line-height: 1.15; }
+h2 { font-size: 22px; margin: 0 0 10px; }
+h3 { font-size: 18px; margin: 22px 0 8px; }
+a { color: var(--peacock); }
+button, select, input {
+  font: inherit; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--line); border-radius: var(--radius-s); padding: 6px 12px; min-height: 38px;
+}
+button { cursor: pointer; }
+button:hover { border-color: var(--turmeric); }
+button.primary { background: var(--peacock); border-color: var(--peacock); color: var(--on-accent); font-weight: 500; }
+:focus-visible { outline: 3px solid var(--turmeric); outline-offset: 2px; }
+.hidden { display: none !important; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }

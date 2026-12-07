@@ -1,0 +1,38 @@
+/* Page layout for the three display versions, selected by <html data-layout>. */
+.wrap { max-width: 1320px; margin: 0 auto; padding: 28px 24px 48px; }
+.masthead { display: flex; align-items: flex-end; gap: 20px; flex-wrap: wrap; margin-bottom: 20px; }
+.mast { font-family: var(--font-display); font-size: clamp(56px, 9vw, 96px); line-height: .9; margin: 0; color: var(--turmeric); }
+.mast-side h1 { font-size: 28px; margin: 0; }
+.mast-side p { margin: 4px 0 0; color: var(--muted); max-width: 56ch; }
+
+.settings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; align-items: start; }
+#g-moment { grid-column: span 2; }
+
+.status { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 15px; margin-bottom: 12px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--peacock); }
+.dot.off { background: var(--turmeric); }
+
+.charts { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-bottom: 32px; }
+.charts figure { margin: 0; }
+.charts figcaption { margin-bottom: 8px; }
+.charts figcaption h2 { margin: 0; }
+.charts figcaption p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+
+.panchang-section, .grahas { margin-bottom: 32px; }
+footer { color: var(--muted); font-size: 14px; max-width: 80ch; border-top: 1px solid var(--line); padding-top: 16px; }
+
+/* Tablet */
+[data-layout="tablet"] .wrap { padding: 22px 18px 40px; }
+[data-layout="tablet"][data-layout-forced="true"] .wrap { max-width: 900px; }
+[data-layout="tablet"] .settings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+[data-layout="tablet"] #g-moment { grid-column: 1 / -1; }
+[data-layout="tablet"] .charts { gap: 18px; }
+
+/* Mobile */
+[data-layout="mobile"] .wrap { padding: 16px 12px 36px; }
+[data-layout="mobile"][data-layout-forced="true"] .wrap { max-width: 440px; }
+[data-layout="mobile"] .settings { grid-template-columns: 1fr; gap: 10px; }
+[data-layout="mobile"] #g-moment { grid-column: auto; }
+[data-layout="mobile"] .charts { grid-template-columns: 1fr; gap: 24px; }
+[data-layout="mobile"] .mast { font-size: 56px; }
+[data-layout="mobile"] .mast-side h1 { font-size: 24px; }

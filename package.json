@@ -1,0 +1,24 @@
+{
+  "name": "gochar-clock",
+  "version": "0.4.0",
+  "description": "Live Vedic gochar (transit) clock with Clock, North, South and East Indian charts. The astronomy engine is a framework-free ES module.",
+  "type": "module",
+  "license": "MIT",
+  "keywords": ["vedic", "jyotish", "gochar", "transit", "panchang", "sidereal", "ayanamsa", "astrology"],
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test"
+  },
+  "exports": {
+    "./astro": "./src/astro/index.js"
+  },
+  "files": ["src/astro", "README.md", "docs"],
+  "engines": {
+    "node": ">=20.19"
+  },
+  "devDependencies": {
+    "vite": "^7.0.0"
+  }
+}

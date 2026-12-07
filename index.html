@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en" data-theme="day" data-layout="desktop">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Gochar Clock: live Vedic transits</title>
+  <meta name="description" content="Live sidereal transits of the nine grahas in Clock, North, South and East Indian charts, from the Lagna and from the Moon.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;700&family=Tiro+Devanagari+Sanskrit&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./src/styles/main.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="masthead">
+      <p class="mast" aria-hidden="true">गोचर</p>
+      <div class="mast-side">
+        <h1>Gochar clock</h1>
+        <p>Where the grahas stand right now in the sidereal zodiac, seen from the rising sign and from the Moon.</p>
+      </div>
+    </header>
+
+    <section class="settings" id="settings" aria-label="Settings"></section>
+
+    <div class="status" id="status"></div>
+
+    <section class="charts" aria-label="Charts">
+      <figure>
+        <figcaption><h2>From the Lagna</h2><p id="lagnaCaption"></p></figcaption>
+        <div class="chart" id="lagnaChart"></div>
+      </figure>
+      <figure>
+        <figcaption><h2>From the Moon</h2><p id="moonCaption"></p></figcaption>
+        <div class="chart" id="moonChart"></div>
+      </figure>
+    </section>
+
+    <section class="panchang-section" aria-labelledby="h-pan">
+      <h2 id="h-pan">Panchang</h2>
+      <dl class="panchang" id="panchang"></dl>
+    </section>
+
+    <section class="grahas" id="grahas" aria-labelledby="h-grahas"></section>
+
+    <footer>
+      Positions are computed in your browser from orbital elements (Paul Schlyter's method, typically within a few
+      arcminutes for the planets) and shifted into the sidereal zodiac with the ayanamsa you choose. Rahu and Ketu use the
+      mean node. Houses are whole-sign. City search uses the free Open-Meteo geocoding service. The weekday shown is the
+      civil day; the traditional vara begins at sunrise. Use it for study and curiosity, and check an ephemeris for
+      precise muhurta work.
+    </footer>
+  </div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

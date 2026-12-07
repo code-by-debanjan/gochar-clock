@@ -1,0 +1,102 @@
+// Entry point: wires the store, the astronomy engine and every UI component together.
+import { createSky, jdFromMs } from './astro/index.js';
+import { createStore } from './ui/state.js';
+import { applyTheme, applyLayout, onSystemThemeChange } from './ui/theme.js';
+import { mountMoment } from './ui/controls/moment.js';
+import { mountPlace } from './ui/controls/place.js';
+import { mountChartSettings } from './ui/controls/chartSettings.js';
+import { mountAyanamsa } from './ui/controls/ayanamsa.js';
+import { mountAppearance } from './ui/controls/appearance.js';
+import { renderChart, buildChartModels, chartCaptions } from './ui/charts/index.js';
+import { mountStatus } from './ui/panels/status.js';
+import { renderPanchang } from './ui/panels/panchang.js';
+import { mountGrahaSection } from './ui/panels/grahaSection.js';
+
+const $ = (id) => document.getElementById(id);
+let dirty = true;
+const store = createStore();
+const state = store.state;
+
+// ---- engine ----
+const makeSky = () => createSky({ ayanamsa: state.ayan === 'custom' ? state.ayanval : state.ayan, outer: state.outer === 'yes' });
+let sky = makeSky();
+const getSky = () => sky;
+
+// ---- theme and layout ----
+applyTheme(state.theme);
+onSystemThemeChange(() => applyTheme(state.theme));
+function layout() {
+  const { layout: l, changed } = applyLayout(state.display);
+  // On phones, keep only the Moment group open so the charts are one scroll away.
+  if (changed) document.querySelectorAll('details.group').forEach((d) => {
+    d.open = l !== 'mobile' || d.id === 'g-moment' || d.id === lastGroup; // keep the group in use open
+  });
+}
+window.addEventListener('resize', layout);
+
+// ---- components ----
+const settings = $('settings');
+let lastGroup = null;
+settings.addEventListener('change', (e) => { lastGroup = e.target.closest('details.group')?.id ?? null; }, true);
+const moment = mountMoment(settings, store);
+mountPlace(settings, store);
+mountChartSettings(settings, store);
+const ayanamsa = mountAyanamsa(settings, store);
+mountAppearance(settings, store);
+layout();
+const status = mountStatus($('status'));
+const grahas = mountGrahaSection($('grahas'), store, getSky);
+
+// ---- cached "next event" searches (expensive, so refreshed only when needed) ----
+let upcoming = null, upcomingAt = -Infinity, upcomingReal = 0;
+function refreshUpcoming(jd) {
+  const nextSign = Object.fromEntries(sky.grahas.map((g) => [g.key, sky.nextSignChange(g.key, jd)]));
+  const ends = sky.panchangEnds(jd);
+  const all = [...Object.values(nextSign), ...Object.values(ends).map((v) => v && { jd: v })].filter(Boolean).map((e) => e.jd);
+  upcoming = { nextSign, ends, earliest: Math.min(...all) };
+  upcomingAt = jd;
+}
+
+store.subscribe((changed) => {
+  if (changed.has('ayan') || changed.has('ayanval') || changed.has('outer')) { sky = makeSky(); upcoming = null; }
+  if (changed.has('t')) upcoming = null;
+  if (changed.has('theme')) applyTheme(state.theme);
+  if (changed.has('display')) layout();
+  dirty = true;
+});
+
+// ---- render ----
+function render(now) {
+  const jd = jdFromMs(state.t);
+  const stale = !upcoming || jd >= upcoming.earliest || jd < upcomingAt || jd - upcomingAt > 1 / 24;
+  if (stale && (!upcoming || !state.speed || now - upcomingReal > 250)) { refreshUpcoming(jd); upcomingReal = now; }
+
+  const positions = sky.positions(jd, state.lat, state.lon);
+  const ayanDeg = sky.ayanamsa(jd);
+  const models = buildChartModels(positions, state, { ayanamsaName: sky.ayanamsaName, ayanamsaDeg: ayanDeg });
+  const captions = chartCaptions(state, models.house1);
+
+  $('lagnaChart').innerHTML = renderChart(state.chart, models.lagna);
+  $('moonChart').innerHTML = renderChart(state.chart, models.moon);
+  $('lagnaCaption').textContent = captions.lagna;
+  $('moonCaption').textContent = captions.moon;
+
+  renderPanchang($('panchang'), { panchang: sky.panchang(jd), ends: upcoming.ends, ms: state.t, jd });
+  grahas.renderSnapshot({ positions, nextSign: upcoming.nextSign, house1: models.house1, jd });
+  ayanamsa.showValue(sky.ayanamsaName, ayanDeg);
+  status.sync(state);
+  moment.sync(state);
+}
+
+// ---- clock loop ----
+let lastReal = performance.now(), lastSecond = -1;
+function frame(now) {
+  const dt = (now - lastReal) / 1000;
+  lastReal = now;
+  if (state.live) state.t = Date.now();
+  else if (state.speed) { state.t += dt * state.speed * 1000; dirty = true; }
+  const sec = Math.floor(state.t / 1000);
+  if (dirty || sec !== lastSecond) { lastSecond = sec; dirty = false; render(now); }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);

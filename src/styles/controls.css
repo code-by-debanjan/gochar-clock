@@ -1,0 +1,25 @@
+/* Settings groups and form fields. */
+.group { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-m); padding: 0 16px; }
+.group > summary { font-family: var(--font-display); font-size: 19px; padding: 12px 0; cursor: pointer; list-style-position: inside; }
+.group[open] > summary { padding-bottom: 4px; }
+.group-body { padding-bottom: 14px; }
+.field { display: flex; flex-direction: column; gap: 2px; font-size: 14px; color: var(--muted); min-width: 0; }
+.field select, .field input { width: 100%; }
+.field-hint, .hint { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+.field-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-top: 10px; }
+.field-row .field { flex: 1 1 160px; }
+.field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px 12px; }
+.step-grid { display: grid; gap: 6px; }
+.step-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.step-row button { padding: 6px 4px; white-space: nowrap; }
+.field-row > .primary { align-self: flex-end; }
+.msg { font-size: 14px; color: var(--muted); min-height: 1.4em; margin: 6px 0 0; }
+.msg.err { color: var(--kumkum); }
+.place-now { margin: 0 0 4px; }
+.results { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.results button { width: 100%; text-align: left; min-height: 34px; }
+.results .where { color: var(--muted); font-size: 14px; margin-left: 6px; }
+
+[data-layout="mobile"] .field-row > .primary { order: -1; flex: 1 1 100%; min-height: 44px; }
+[data-layout="mobile"] .step-row button { padding: 8px 2px; font-size: 14px; min-height: 44px; }
+[data-layout="mobile"] .field-grid { grid-template-columns: 1fr; }
