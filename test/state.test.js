@@ -1,12 +1,45 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createStore, DEFAULT_PLACE } from '../src/ui/state.js';
+import { createStore, DEFAULT_PLACE, placeForTimeZone } from '../src/ui/state.js';
+import { CAPITALS } from '../src/ui/capitals.js';
 
 test('invalid URL values fall back to defaults', () => {
-  const { state } = createStore('?chart=martian&lat=95&lon=10&outer=maybe');
+  const { state } = createStore('?chart=martian&lat=95&lon=10&outer=maybe', 'Etc/UTC');
   assert.equal(state.chart, 'clock');
   assert.equal(state.outer, 'no');
   assert.equal(state.lat, DEFAULT_PLACE.lat);
+});
+
+test('default place is the capital of the device time zone’s country', () => {
+  const place = (tz) => createStore('', tz).state.place;
+  assert.equal(place('Asia/Kolkata'), 'New Delhi, India');
+  assert.equal(place('Asia/Calcutta'), 'New Delhi, India');
+  assert.equal(place('Europe/Paris'), 'Paris, France');
+  assert.equal(place('America/Chicago'), 'Washington, United States');
+  assert.equal(place('Australia/Perth'), 'Canberra, Australia');
+  assert.equal(place('Iceland'), 'Reykjavik, Iceland');
+});
+
+test('unknown time zones fall back to New Delhi, and URL coordinates win', () => {
+  for (const tz of ['Etc/UTC', 'UTC', 'Mars/Olympus', undefined]) assert.deepEqual(placeForTimeZone(tz), DEFAULT_PLACE);
+  assert.equal(DEFAULT_PLACE.place, 'New Delhi, India');
+  const { state } = createStore('?lat=22.57&lon=88.36&place=Kolkata', 'Europe/Paris');
+  assert.deepEqual([state.lat, state.lon, state.place], [22.57, 88.36, 'Kolkata']);
+});
+
+test('every capital is within the supported latitude range', () => {
+  for (const [cc, [, lat, lon]] of Object.entries(CAPITALS)) {
+    assert.ok(Math.abs(lat) <= 66 && Math.abs(lon) <= 180, cc);
+  }
+});
+
+test('every country time zone known to the runtime resolves to a capital', () => {
+  // Antarctica, Svalbard (beyond ±66°), Tokelau and the US minor islands have no usable capital.
+  const noCapital = /^(Antarctica\/|Arctic\/Longyearbyen$|Pacific\/(Fakaofo|Midway|Wake)$)/;
+  const india = CAPITALS.IN[3].split(' ');
+  const missing = Intl.supportedValuesOf('timeZone')
+    .filter((tz) => !noCapital.test(tz) && !india.includes(tz) && placeForTimeZone(tz).place === DEFAULT_PLACE.place);
+  assert.deepEqual(missing, []);
 });
 
 test('valid URL values are read', () => {

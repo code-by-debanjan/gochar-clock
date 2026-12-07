@@ -45,6 +45,7 @@ src/
     geocode.js              searchPlaces(query) using Open-Meteo
   ui/
     state.js                Store: settings, the shown moment, URL persistence, change notifications
+    capitals.js             Generated: country capitals and their IANA time zones, for the default place
     theme.js                Day/Night theme and Mobile/Tablet/PC layout attributes
     style.js                Style module: list of UI designs and the data-style attribute
     format.js               Degree, date and relative-time formatting; calendar-aware shiftTime
@@ -208,9 +209,13 @@ To add a chart style, write `renderX(model)` in `src/ui/charts/x.js` and registe
 | `table` | `default`, `weekly`, `monthly`, `yearly` |
 | `levels` | `pada`, `nakshatra`, `rashi` |
 | `stations` | `yes`, `no` |
-| `lat`, `lon`, `place` | numbers and a label |
+| `lat`, `lon`, `place` | numbers and a label; default is the capital of the device time zone's country |
 
 Invalid values fall back to defaults, and default values are left out of the URL. The shown moment is not stored.
+
+Without `lat` and `lon`, the place is the capital of the country that the device's time zone belongs to, for example
+`Asia/Kolkata` → New Delhi or `Europe/Paris` → Paris. The lookup uses the bundled `src/ui/capitals.js`, so it makes no
+network request and needs no permission. Time zones that do not identify a country, such as `UTC`, fall back to New Delhi.
 
 ## Performance
 
@@ -230,7 +235,7 @@ npm test
 | `test/astro.test.js` | Positions against published values, Jupiter's 2024 ingress, Mercury's 2024 stations, the Moon's rashi rate, ayanamsa offsets, panchang |
 | `test/charts.test.js` | Every style renders one chip per graha plus the Lagna; a chosen rashi is house 1 |
 | `test/format.test.js` | Degree formatting, calendar-aware month and year steps |
-| `test/state.test.js` | URL validation, change notifications |
+| `test/state.test.js` | URL validation, default place from the time zone, change notifications |
 
 ## Build and deploy
 

@@ -1,6 +1,7 @@
 // Single store for all settings. Settings persist in the URL so a view can be bookmarked or shared.
 import { AYANAMSAS } from '../astro/index.js';
 import { STYLE_IDS } from './style.js';
+import { CAPITALS } from './capitals.js';
 
 const RASHI_IDS = Array.from({ length: 12 }, (_, i) => String(i));
 
@@ -20,10 +21,29 @@ export const CHOICES = {
   stations: ['yes', 'no'],
 };
 
-export const DEFAULT_PLACE = { lat: 23.1765, lon: 75.7885, place: 'Ujjain, Madhya Pradesh, India' };
+const toPlace = ([place, lat, lon]) => ({ lat, lon, place });
+
+/** Used when the device's time zone does not identify a country. */
+export const DEFAULT_PLACE = toPlace(CAPITALS.IN);
 const DEFAULT_CUSTOM_AYANAMSA = 23.857092;
 
-function readParams(search) {
+let zoneCountry = null;
+
+/** The capital of the country a time zone such as 'Europe/Paris' belongs to, or DEFAULT_PLACE. */
+export function placeForTimeZone(timeZone) {
+  if (!zoneCountry) {
+    zoneCountry = new Map();
+    for (const [cc, [, , , zones]] of Object.entries(CAPITALS)) for (const z of zones.split(' ')) zoneCountry.set(z, cc);
+  }
+  const cc = zoneCountry.get(timeZone);
+  return cc ? toPlace(CAPITALS[cc]) : { ...DEFAULT_PLACE };
+}
+
+function deviceTimeZone() {
+  try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { return undefined; }
+}
+
+function readParams(search, timeZone) {
   const p = new URLSearchParams(search);
   const out = {};
   for (const [key, allowed] of Object.entries(CHOICES)) {
@@ -33,16 +53,16 @@ function readParams(search) {
   const num = (k, lo, hi) => { const x = parseFloat(p.get(k)); return Number.isFinite(x) && x >= lo && x <= hi ? x : null; };
   const lat = num('lat', -66, 66), lon = num('lon', -180, 180);
   if (lat != null && lon != null) Object.assign(out, { lat, lon, place: p.get('place') || '' });
-  else Object.assign(out, DEFAULT_PLACE);
+  else Object.assign(out, placeForTimeZone(timeZone));
   out.ayanval = num('ayanval', 15, 30) ?? DEFAULT_CUSTOM_AYANAMSA;
   return out;
 }
 
 const PERSISTED = [...Object.keys(CHOICES), 'lat', 'lon', 'place', 'ayanval'];
 
-export function createStore(search = typeof location !== 'undefined' ? location.search : '') {
+export function createStore(search = typeof location !== 'undefined' ? location.search : '', timeZone = deviceTimeZone()) {
   const state = {
-    ...readParams(search),
+    ...readParams(search, timeZone),
     live: true, t: Date.now(), speed: 0,   // the moment shown
     rangeStart: '', rangeEnd: '',          // graha table range, 'YYYY-MM-DD'
   };

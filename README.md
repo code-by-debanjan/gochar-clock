@@ -35,6 +35,8 @@ Requires Node 20.19 or newer.
 - **Panchang.** It shows tithi, nakshatra, yoga and karana, each with its end time.
 - **Ayanamsa list.** It offers Lahiri, B. V. Raman and Sri Yukteshwar, or a custom value.
 - **City search.** It is powered by Open-Meteo, with device location or typed coordinates as fallbacks.
+- **Default place.** The clock opens at the capital of your country, worked out offline from the device's time zone.
+  If the time zone does not identify a country, it opens at New Delhi.
 - **Outer planets.** Uranus, Neptune and Pluto can be turned on, and are off by default.
 - **Themes.** Day and Night themes are available, or the page can follow the device.
 - **Styles.** Appearance → Style switches the whole UI design: Minimal, Neumorphism, Neubrutalism, Glass UI or Claymorphism. Each works in Day and Night.
