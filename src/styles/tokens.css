@@ -4,10 +4,18 @@
   --turmeric: #B97C0C; --turmeric-soft: rgba(217, 154, 30, .22); --moon-soft: rgba(110, 130, 190, .24);
   --peacock: #1B6F6F; --kumkum: #B3262E; --on-accent: #FFFFFF;
   --ring-a: #ECE8F7; --ring-b: #E1DBF1; --disc: #FFFFFF;
-  --radius-s: 8px; --radius-m: 12px;
   --font-body: "Mukta", system-ui, sans-serif;
   --font-display: "Tiro Devanagari Sanskrit", Georgia, serif;
   color-scheme: light;
+}
+/* Style tokens (Minimal defaults). Each file in styles/designs/ overrides them per <html data-style>. */
+:root {
+  --radius-s: 8px; --radius-m: 12px;
+  --page-bg: var(--bg);
+  --card-bg: var(--surface); --card-border: 1px solid var(--line); --card-shadow: none; --card-blur: none;
+  --control-bg: var(--surface); --control-border: 1px solid var(--line); --control-shadow: none;
+  --control-hover-border: var(--turmeric); --control-active-shadow: none;
+  --primary-bg: var(--peacock); --primary-border: 1px solid var(--peacock);
 }
 :root[data-theme="night"] {
   --bg: #10142B; --surface: #171C3A; --ink: #ECE9FB; --muted: #A6A9CC; --line: #2F3566;

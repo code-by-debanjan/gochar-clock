@@ -14,6 +14,12 @@ test('valid URL values are read', () => {
   assert.deepEqual([state.chart, state.lagna, state.moon, state.ayan, state.lat, state.place], ['east', '4', '11', 'raman', 22.57, 'Kolkata']);
 });
 
+test('style defaults to minimal and accepts the known designs', () => {
+  assert.equal(createStore('').state.style, 'minimal');
+  assert.equal(createStore('?style=glass').state.style, 'glass');
+  assert.equal(createStore('?style=retro').state.style, 'minimal');
+});
+
 test('listeners receive only the keys that changed', () => {
   const store = createStore('');
   let got = null;

@@ -22,6 +22,13 @@ their own chart. Its main job is to answer three questions:
 
 Tokens live in `src/styles/tokens.css`. Both themes use the same names.
 
+### Styles
+
+Appearance → Style selects one of five UI designs (Minimal, Neumorphism, Neubrutalism, Glass UI, Claymorphism),
+set as `<html data-style>` by `src/ui/style.js`. Each design is one file in `src/styles/designs/` that only overrides
+tokens (`--card-*`, `--control-*`, `--radius-*`, `--page-bg` and, per Day/Night, the colour tokens), so components never
+change. To add a design, add a CSS file there, import it in `main.css` and add it to `STYLES` in `style.js`.
+
 | Token | Day | Night | Use |
 |---|---|---|---|
 | `--bg` | `#F5F3FA` lotus white | `#10142B` indigo night | Page |

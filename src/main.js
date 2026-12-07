@@ -2,6 +2,7 @@
 import { createSky, jdFromMs } from './astro/index.js';
 import { createStore } from './ui/state.js';
 import { applyTheme, applyLayout, onSystemThemeChange } from './ui/theme.js';
+import { applyStyle } from './ui/style.js';
 import { mountMoment } from './ui/controls/moment.js';
 import { mountPlace } from './ui/controls/place.js';
 import { mountChartSettings } from './ui/controls/chartSettings.js';
@@ -24,6 +25,7 @@ const getSky = () => sky;
 
 // ---- theme and layout ----
 applyTheme(state.theme);
+applyStyle(state.style);
 onSystemThemeChange(() => applyTheme(state.theme));
 function layout() {
   const { layout: l, changed } = applyLayout(state.display);
@@ -61,6 +63,7 @@ store.subscribe((changed) => {
   if (changed.has('ayan') || changed.has('ayanval') || changed.has('outer')) { sky = makeSky(); upcoming = null; }
   if (changed.has('t')) upcoming = null;
   if (changed.has('theme')) applyTheme(state.theme);
+  if (changed.has('style')) applyStyle(state.style);
   if (changed.has('display')) layout();
   dirty = true;
 });

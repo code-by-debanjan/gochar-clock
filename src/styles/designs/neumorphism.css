@@ -1,0 +1,26 @@
+/* Neumorphism: soft, extruded surfaces that share the page colour; light and dark shadows give depth. */
+:root[data-style="neumorphism"][data-theme="day"] {
+  --bg: #E4E2EE; --surface: #E4E2EE; --line: #CBC8DC; --ring-a: #DAD7E8; --ring-b: #D0CDE0; --disc: #E4E2EE;
+  --neu-dark: #BEBBD0; --neu-light: #FFFFFF;
+}
+:root[data-style="neumorphism"] {
+  --radius-s: 14px; --radius-m: 22px;
+  --card-bg: var(--bg); --card-border: 0;
+  --card-shadow: 9px 9px 18px var(--neu-dark), -9px -9px 18px var(--neu-light);
+  --control-bg: var(--bg); --control-border: 0;
+  --control-shadow: 5px 5px 10px var(--neu-dark), -5px -5px 10px var(--neu-light);
+  --control-hover-border: transparent;
+  --control-active-shadow: inset 4px 4px 8px var(--neu-dark), inset -4px -4px 8px var(--neu-light);
+  --primary-bg: var(--peacock); --primary-border: 0;
+}
+:root[data-style="neumorphism"][data-theme="night"] {
+  --bg: #1B2040; --surface: #1B2040; --line: #2B3262; --ring-a: #20264C; --ring-b: #252C58; --disc: #1B2040;
+  --neu-dark: #0F1228; --neu-light: #272F5C;
+}
+:root[data-style="neumorphism"] input,
+:root[data-style="neumorphism"] select { box-shadow: inset 4px 4px 8px var(--neu-dark), inset -4px -4px 8px var(--neu-light); }
+:root[data-style="neumorphism"] .group { padding: 0 20px; }
+:root[data-style="neumorphism"] .panchang > div { padding: 14px 18px; }
+:root[data-style="neumorphism"] .table-wrap { box-shadow: inset 5px 5px 10px var(--neu-dark), inset -5px -5px 10px var(--neu-light); }
+:root[data-style="neumorphism"] .graha-log .table-wrap { box-shadow: none; }
+:root[data-style="neumorphism"] .chart svg { filter: drop-shadow(8px 8px 12px var(--neu-dark)) drop-shadow(-8px -8px 12px var(--neu-light)); }

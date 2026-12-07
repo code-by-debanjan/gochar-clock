@@ -1,0 +1,35 @@
+/* Glass UI: translucent frosted panels over a colourful gradient backdrop. */
+:root[data-style="glass"] {
+  --radius-s: 12px; --radius-m: 20px;
+  --card-blur: blur(18px) saturate(150%);
+}
+:root[data-style="glass"][data-theme="day"] {
+  --page-bg: linear-gradient(135deg, #9FB8FF 0%, #C8A8FF 48%, #FFB8D2 100%);
+  --surface: rgba(255, 255, 255, .45); --line: rgba(255, 255, 255, .7); --muted: #3A3F6E;
+  --ring-a: rgba(255, 255, 255, .35); --ring-b: rgba(255, 255, 255, .2); --disc: rgba(255, 255, 255, .5);
+  --turmeric: #9A5F00;
+  --card-bg: rgba(255, 255, 255, .32); --card-border: 1px solid rgba(255, 255, 255, .65);
+  --card-shadow: 0 8px 32px rgba(40, 40, 120, .18), inset 0 1px 0 rgba(255, 255, 255, .6);
+  --control-bg: rgba(255, 255, 255, .4); --control-border: 1px solid rgba(255, 255, 255, .7);
+  --control-shadow: 0 2px 8px rgba(40, 40, 120, .12);
+  --control-hover-border: #FFFFFF; --control-active-shadow: inset 0 2px 6px rgba(40, 40, 120, .2);
+  --primary-bg: rgba(27, 111, 111, .85); --primary-border: 1px solid rgba(255, 255, 255, .6);
+}
+:root[data-style="glass"][data-theme="night"] {
+  --page-bg: linear-gradient(135deg, #0E1030 0%, #2B1A66 50%, #0B4156 100%);
+  --surface: rgba(255, 255, 255, .08); --line: rgba(255, 255, 255, .2); --muted: #C3C6E8;
+  --ring-a: rgba(255, 255, 255, .08); --ring-b: rgba(255, 255, 255, .14); --disc: rgba(255, 255, 255, .1);
+  --turmeric: #F0B43C;
+  --card-bg: rgba(255, 255, 255, .07); --card-border: 1px solid rgba(255, 255, 255, .18);
+  --card-shadow: 0 8px 32px rgba(0, 0, 0, .4), inset 0 1px 0 rgba(255, 255, 255, .12);
+  --control-bg: rgba(255, 255, 255, .1); --control-border: 1px solid rgba(255, 255, 255, .22);
+  --control-shadow: 0 2px 8px rgba(0, 0, 0, .3);
+  --control-hover-border: rgba(255, 255, 255, .6); --control-active-shadow: inset 0 2px 6px rgba(0, 0, 0, .4);
+  --primary-bg: rgba(92, 194, 188, .85); --primary-border: 1px solid rgba(255, 255, 255, .3);
+}
+:root[data-style="glass"] .table-wrap { backdrop-filter: var(--card-blur); }
+:root[data-style="glass"] option { color: #1E2350; background: #FFFFFF; }
+@supports not (backdrop-filter: blur(1px)) {
+  :root[data-style="glass"] { --card-bg: rgba(255, 255, 255, .8); --control-bg: rgba(255, 255, 255, .85); }
+  :root[data-style="glass"][data-theme="night"] { --card-bg: rgba(30, 34, 80, .9); --control-bg: rgba(40, 44, 90, .9); }
+}

@@ -1,0 +1,36 @@
+/* Neubrutalism: loud flat colour, thick black outlines, hard offset shadows, square corners. */
+:root[data-style="neubrutalism"] {
+  --radius-s: 0; --radius-m: 0;
+  --control-active-shadow: 0 0 0 #111;
+  --primary-bg: #FF6FA5; --on-accent: #111111;
+}
+:root[data-style="neubrutalism"][data-theme="day"] {
+  --bg: #FFE98A; --surface: #FFFFFF; --ink: #111111; --muted: #2B2B2B; --line: #111111;
+  --ring-a: #FFD1E3; --ring-b: #BDE7FF; --disc: #FFFFFF; --peacock: #00A88F;
+  --turmeric: #D9480F; --turmeric-soft: #FFC078; --moon-soft: #A5D8FF; --kumkum: #D6001C;
+  --card-border: 3px solid #111; --card-shadow: 6px 6px 0 #111;
+  --control-border: 3px solid #111; --control-shadow: 3px 3px 0 #111;
+  --control-hover-border: #111;
+  --primary-border: 3px solid #111;
+}
+:root[data-style="neubrutalism"][data-theme="night"] {
+  --bg: #1A1625; --surface: #272036; --ink: #FFFFFF; --muted: #E3DDF2; --line: #FFFFFF;
+  --ring-a: #3A2A55; --ring-b: #1F3E5A; --disc: #272036; --peacock: #2EE6C5; --on-accent: #111111;
+  --turmeric: #FFD43B; --turmeric-soft: rgba(255, 212, 59, .3); --moon-soft: rgba(116, 192, 252, .3); --kumkum: #FF6B6B;
+  --card-border: 3px solid #FFF; --card-shadow: 6px 6px 0 #FFD43B;
+  --control-border: 3px solid #FFF; --control-shadow: 3px 3px 0 #FFD43B;
+  --control-hover-border: #FFD43B; --control-active-shadow: 0 0 0 #FFD43B;
+  --primary-bg: #FF6FA5; --primary-border: 3px solid #FFF;
+}
+:root[data-style="neubrutalism"] body { font-weight: 500; }
+:root[data-style="neubrutalism"] h1, :root[data-style="neubrutalism"] h2, :root[data-style="neubrutalism"] h3,
+:root[data-style="neubrutalism"] .group > summary { font-weight: 700; }
+:root[data-style="neubrutalism"] button { font-weight: 700; }
+:root[data-style="neubrutalism"] button:hover { transform: translate(-2px, -2px); }
+:root[data-style="neubrutalism"] button:active { transform: translate(3px, 3px); }
+:root[data-style="neubrutalism"] .mast { text-shadow: 3px 3px 0 var(--ink); }
+:root[data-style="neubrutalism"] th { color: var(--ink); font-weight: 700; }
+:root[data-style="neubrutalism"] th, :root[data-style="neubrutalism"] td { border-bottom: 2px solid var(--line); }
+:root[data-style="neubrutalism"] .chip { border: 2px solid #111; }
+:root[data-style="neubrutalism"] .chart svg { background: var(--surface); border: 3px solid var(--line); box-shadow: var(--card-shadow); }
+:root[data-style="neubrutalism"] footer { border-top-width: 3px; }

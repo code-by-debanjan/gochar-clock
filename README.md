@@ -37,6 +37,7 @@ Requires Node 20.19 or newer.
 - **City search.** It is powered by Open-Meteo, with device location or typed coordinates as fallbacks.
 - **Outer planets.** Uranus, Neptune and Pluto can be turned on, and are off by default.
 - **Themes.** Day and Night themes are available, or the page can follow the device.
+- **Styles.** Appearance → Style switches the whole UI design: Minimal, Neumorphism, Neubrutalism, Glass UI or Claymorphism. Each works in Day and Night.
 - **Display versions.** Mobile, Tablet and PC layouts are chosen automatically, or you can pick one.
 - **Shareable views.** Every setting is saved in the URL, so a view can be bookmarked or shared.
 

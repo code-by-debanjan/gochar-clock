@@ -1,5 +1,6 @@
 // Single store for all settings. Settings persist in the URL so a view can be bookmarked or shared.
 import { AYANAMSAS } from '../astro/index.js';
+import { STYLE_IDS } from './style.js';
 
 const RASHI_IDS = Array.from({ length: 12 }, (_, i) => String(i));
 
@@ -12,6 +13,7 @@ export const CHOICES = {
   outer:    ['no', 'yes'],
   ayan:     [...AYANAMSAS.map((a) => a.id), 'custom'],
   theme:    ['auto', 'day', 'night'],
+  style:    STYLE_IDS,
   display:  ['auto', 'mobile', 'tablet', 'desktop'],
   table:    ['default', 'weekly', 'monthly', 'yearly'],
   levels:   ['pada', 'nakshatra', 'rashi'],
