@@ -5,6 +5,7 @@
 .group-body { padding-bottom: 14px; }
 .field { display: flex; flex-direction: column; gap: 2px; font-size: 14px; color: var(--muted); min-width: 0; }
 .field select, .field input { width: 100%; }
+.field select:disabled { opacity: 0.6; cursor: not-allowed; }
 .field-hint, .hint { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
 .field-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-top: 10px; }
 .field-row .field { flex: 1 1 160px; }

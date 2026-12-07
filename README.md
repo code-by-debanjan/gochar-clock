@@ -25,7 +25,8 @@ Requires Node 20.19 or newer.
 ## Features
 
 - **Two charts.** House 1 of the Lagna chart is either the sign rising now or any rashi you choose. House 1 of the Moon chart
-  is either the transit Moon's sign or your Janma rashi.
+  is either the transit Moon's sign or your Janma rashi. These choices can be changed in the North Indian style;
+  they remain selected when switching to another style.
 - **Four chart styles.** These are Clock, North Indian, South Indian and East Indian. In every style, the chosen rashi is house 1.
 - **Moment controls.** Step by ±1 hour, day, week, month or year. You can also pick any date, or fast-forward at up to
   a year per second.

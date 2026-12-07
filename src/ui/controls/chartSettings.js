@@ -26,7 +26,11 @@ export function mountChartSettings(container, store) {
       orientField,
       field('Show Uranus, Neptune, Pluto', outer))));
 
-  const sync = (st) => orientField.classList.toggle('hidden', st.chart !== 'clock');
+  const sync = (st) => {
+    orientField.classList.toggle('hidden', st.chart !== 'clock');
+    lagna.disabled = st.chart !== 'north';
+    moon.disabled = st.chart !== 'north';
+  };
   sync(s);
   store.subscribe((changed, st) => { if (changed.has('chart')) sync(st); });
 }
