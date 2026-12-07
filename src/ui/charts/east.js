@@ -35,7 +35,7 @@ export function renderEast(model) {
     const box = poly.length === 4;
     const items = itemsInSign(model, sign);
     s += `<path d="${pathFrom(poly)}" fill="${house === 1 ? model.tint : box ? 'var(--ring-a)' : 'var(--surface)'}" stroke="var(--line)" stroke-width="1.2"><title>${RASHIS[sign].name}: house ${house}</title></path>`;
-    const label = (x, y) => `<text x="${f2(x)}" y="${f2(y)}" text-anchor="middle" font-size="10" fill="var(--muted)">${RASHIS[sign].name} <tspan font-weight="700" fill="var(--turmeric)">${house}</tspan></text>`;
+    const label = (x, y) => `<text x="${f2(x)}" y="${f2(y)}" text-anchor="middle" font-size="10" fill="var(--muted)">${RASHIS[sign].name}</text>`;
     if (box) {
       const [cx, cy] = centroid(poly);
       s += label(cx, cy - 40) + renderItems(items, cx, cy + 4, 2);

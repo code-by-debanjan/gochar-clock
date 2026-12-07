@@ -51,7 +51,7 @@ src/
     controls/               One module per settings group
       moment.js             Step buttons (±hour/day/week/month/year), date, fast-forward
       place.js              City search, device location, coordinates
-      chartSettings.js      Chart style, house 1 for each chart, clock orientation, outer planets
+      chartSettings.js      Chart style, house 1 for each chart, outer planets
       ayanamsa.js           Ayanamsa list and custom value
       appearance.js         Theme and display
     charts/                 Pure renderers: model in, SVG string out
@@ -181,10 +181,10 @@ All renderers take the same model, built in `charts/models.js`:
 
 | Style | Fixed | Moves | Rule for the chosen rashi |
 |---|---|---|---|
-| Clock | Nothing; the wheel turns | Signs rotate with `ref` | House numbers count from `house1` |
-| North Indian | House positions; house 1 is the top diamond | Sign numbers | `signInHouse(h, house1)` puts `house1` in the top diamond |
-| South Indian | Sign boxes (Meena top-left) | House numbers | House 1 box is tinted and marked with a diagonal |
-| East Indian | Sign regions (Mesha top-middle, counter-clockwise) | House numbers | House 1 region is tinted |
+| Clock | Mesha at the top | Graha and Lagna positions | House numbers count from `house1`; only the Lagna clock is shown |
+| North Indian | House positions; house 1 is the top diamond | Sign numbers and rashi names | `signInHouse(h, house1)` puts `house1` in the top diamond |
+| South Indian | Sign boxes (Meena top-left) | House 1 marker | House 1 box is tinted and marked with a diagonal |
+| East Indian | Sign regions (Mesha top-middle, counter-clockwise) | House 1 marker | House 1 region is tinted |
 
 Each chart shows the ascendant as a "La" chip, so the true Lagna stays visible even when house 1 is a chosen rashi.
 
@@ -196,7 +196,6 @@ To add a chart style, write `renderX(model)` in `src/ui/charts/x.js` and registe
 | Param | Values (first is default) |
 |---|---|
 | `chart` | `clock`, `north`, `south`, `east` |
-| `orient` | `lagna`, `fixed` |
 | `lagna` | `now`, `0`–`11` (Mesha–Meena) |
 | `moon` | `transit`, `0`–`11` |
 | `outer` | `no`, `yes` |

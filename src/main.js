@@ -75,9 +75,12 @@ function render(now) {
   const ayanDeg = sky.ayanamsa(jd);
   const models = buildChartModels(positions, state, { ayanamsaName: sky.ayanamsaName, ayanamsaDeg: ayanDeg });
   const captions = chartCaptions(state, models.house1);
+  const isClock = state.chart === 'clock';
 
+  $('charts').classList.toggle('single-chart', isClock);
+  $('moonFigure').classList.toggle('hidden', isClock);
   $('lagnaChart').innerHTML = renderChart(state.chart, models.lagna);
-  $('moonChart').innerHTML = renderChart(state.chart, models.moon);
+  $('moonChart').innerHTML = isClock ? '' : renderChart(state.chart, models.moon);
   $('lagnaCaption').textContent = captions.lagna;
   $('moonCaption').textContent = captions.moon;
 
