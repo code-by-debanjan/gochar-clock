@@ -46,6 +46,7 @@ src/
   ui/
     state.js                Store: settings, the shown moment, URL persistence, change notifications
     theme.js                Day/Night theme and Mobile/Tablet/PC layout attributes
+    style.js                Style module: list of UI designs and the data-style attribute
     format.js               Degree, date and relative-time formatting; calendar-aware shiftTime
     dom.js                  h() element builder, select/field/group helpers, esc()
     controls/               One module per settings group
@@ -200,7 +201,8 @@ To add a chart style, write `renderX(model)` in `src/ui/charts/x.js` and registe
 | `moon` | `transit`, `0`–`11` |
 | `outer` | `no`, `yes` |
 | `ayan` | `lahiri`, `raman`, `yukteshwar`, `custom` (+ `ayanval`) |
-| `theme` | `auto`, `day`, `night` |
+| `theme` | `day`, `night`, `auto` |
+| `style` | `minimal`, `neumorphism`, `neubrutalism`, `glass`, `claymorphism` |
 | `display` | `auto`, `mobile`, `tablet`, `desktop` |
 | `table` | `default`, `weekly`, `monthly`, `yearly` |
 | `levels` | `pada`, `nakshatra`, `rashi` |

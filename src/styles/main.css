@@ -5,3 +5,9 @@
 @import url("./controls.css");
 @import url("./charts.css");
 @import url("./tables.css");
+/* Style modules last, so they can override the shared tokens and components. */
+@import url("./designs/minimal.css");
+@import url("./designs/neumorphism.css");
+@import url("./designs/neubrutalism.css");
+@import url("./designs/glass.css");
+@import url("./designs/claymorphism.css");

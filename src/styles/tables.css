@@ -1,6 +1,7 @@
 /* Panchang list, graha tables, range log. On mobile, tables turn into stacked cards. */
 .panchang { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin: 0; }
-.panchang > div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-m); padding: 10px 14px; }
+.panchang > div { background: var(--card-bg); border: var(--card-border); box-shadow: var(--card-shadow); backdrop-filter: var(--card-blur);
+  border-radius: var(--radius-m); padding: 10px 14px; }
 .panchang dt { color: var(--muted); font-size: 14px; }
 .panchang dd { margin: 0; }
 .ends { display: block; color: var(--muted); font-size: 13px; }
@@ -12,7 +13,7 @@
 .section-head .field { min-width: 220px; }
 .range-controls .field { flex: 1 1 150px; }
 
-.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-m); background: var(--surface); }
+.table-wrap { overflow-x: auto; border: var(--card-border); box-shadow: var(--card-shadow); border-radius: var(--radius-m); background: var(--card-bg); }
 table { border-collapse: collapse; width: 100%; font-size: 15px; }
 th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { font-weight: 500; color: var(--muted); font-size: 14px; }
@@ -25,10 +26,11 @@ tr:last-child td { border-bottom: 0; }
 tr.ev-rashi td { background: var(--turmeric-soft); }
 tr.ev-retrograde td:nth-child(2), tr.ev-direct td:nth-child(2) { color: var(--kumkum); font-weight: 500; }
 
-.graha-log { border: 1px solid var(--line); border-radius: var(--radius-m); background: var(--surface); margin-bottom: 8px; }
+.graha-log { border: var(--card-border); box-shadow: var(--card-shadow); backdrop-filter: var(--card-blur);
+  border-radius: var(--radius-m); background: var(--card-bg); margin-bottom: 8px; }
 .graha-log > summary, .graha-log.empty { padding: 10px 14px; cursor: pointer; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; }
 .graha-log.empty { cursor: default; }
-.graha-log .table-wrap { border: 0; border-top: 1px solid var(--line); border-radius: 0 0 var(--radius-m) var(--radius-m); }
+.graha-log .table-wrap { border: 0; border-top: 1px solid var(--line); box-shadow: none; background: transparent; border-radius: 0 0 var(--radius-m) var(--radius-m); }
 
 /* Mobile cards */
 [data-layout="mobile"] table.cards-on-mobile thead { display: none; }

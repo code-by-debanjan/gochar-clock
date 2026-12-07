@@ -1,0 +1,8 @@
+/* Minimal: flat, quiet, hairline borders, small radii, no shadows. */
+:root[data-style="minimal"] {
+  --radius-s: 4px; --radius-m: 6px;
+  --card-bg: transparent; --card-border: 1px solid var(--line); --card-shadow: none;
+  --control-bg: transparent;
+  --control-hover-border: var(--ink);
+}
+:root[data-style="minimal"] .masthead { border-bottom: 1px solid var(--line); padding-bottom: 16px; }

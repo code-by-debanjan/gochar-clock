@@ -1,0 +1,32 @@
+/* Claymorphism: puffy, rounded, pastel "clay" shapes with soft outer shadows and inner highlights. */
+:root[data-style="claymorphism"][data-theme="day"] {
+  --bg: #FDE9F1; --surface: #FFF6FA; --ink: #3B2A4A; --muted: #6B5A7B; --line: #F2C9DA;
+  --ring-a: #FFE3EE; --ring-b: #E6DBFF; --disc: #FFF6FA; --peacock: #3CB4A6; --turmeric: #C2761A;
+  --page-bg: linear-gradient(160deg, #FFE3EE 0%, #E8E0FF 55%, #D9F2FF 100%);
+}
+:root[data-style="claymorphism"] {
+  --radius-s: 16px; --radius-m: 28px;
+  --card-bg: var(--surface); --card-border: 0;
+  --card-shadow: 12px 12px 24px rgba(176, 120, 170, .28), inset -6px -6px 12px rgba(214, 160, 200, .28), inset 6px 6px 12px rgba(255, 255, 255, .95);
+  --control-bg: #FFFFFF; --control-border: 0;
+  --control-shadow: 6px 6px 12px rgba(176, 120, 170, .25), inset -3px -3px 6px rgba(214, 160, 200, .25), inset 3px 3px 6px rgba(255, 255, 255, .95);
+  --control-hover-border: transparent;
+  --control-active-shadow: inset 4px 4px 8px rgba(176, 120, 170, .35), inset -3px -3px 6px rgba(255, 255, 255, .9);
+  --primary-bg: #FF8FB8; --primary-border: 0; --on-accent: #3B2A4A;
+}
+:root[data-style="claymorphism"][data-theme="night"] {
+  --bg: #231B3D; --surface: #2E2450; --ink: #F5ECFF; --muted: #C9BBE6; --line: #433566;
+  --ring-a: #2A2150; --ring-b: #35285E; --disc: #2E2450; --peacock: #5ED6C6; --turmeric: #FFC55C;
+  --page-bg: linear-gradient(160deg, #231B3D 0%, #2A1F4F 55%, #1B2A47 100%);
+  --card-shadow: 12px 12px 24px rgba(8, 4, 24, .55), inset -6px -6px 12px rgba(10, 6, 30, .5), inset 6px 6px 12px rgba(120, 100, 190, .28);
+  --control-bg: #3A2D63;
+  --control-shadow: 6px 6px 12px rgba(8, 4, 24, .5), inset -3px -3px 6px rgba(10, 6, 30, .45), inset 3px 3px 6px rgba(120, 100, 190, .3);
+  --control-active-shadow: inset 4px 4px 8px rgba(8, 4, 24, .6), inset -3px -3px 6px rgba(120, 100, 190, .25);
+}
+:root[data-style="claymorphism"] .group { padding: 0 22px; }
+:root[data-style="claymorphism"] .panchang > div { padding: 14px 18px; }
+:root[data-style="claymorphism"] button.primary { font-weight: 700; }
+:root[data-style="claymorphism"] button:hover { transform: translateY(-1px); }
+:root[data-style="claymorphism"] .chip { box-shadow: inset -2px -2px 4px rgba(0, 0, 0, .18), inset 2px 2px 4px rgba(255, 255, 255, .5); }
+:root[data-style="claymorphism"] .chart svg { filter: drop-shadow(10px 10px 14px rgba(176, 120, 170, .3)); }
+:root[data-style="claymorphism"][data-theme="night"] .chart svg { filter: drop-shadow(10px 10px 14px rgba(8, 4, 24, .5)); }
