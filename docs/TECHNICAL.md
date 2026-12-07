@@ -202,7 +202,7 @@ To add a chart style, write `renderX(model)` in `src/ui/charts/x.js` and registe
 | `moon` | `transit`, `0`–`11` |
 | `outer` | `no`, `yes` |
 | `ayan` | `lahiri`, `raman`, `yukteshwar`, `custom` (+ `ayanval`) |
-| `theme` | `auto`, `day`, `night` |
+| `theme` | `day`, `night`, `auto` |
 | `style` | `minimal`, `neumorphism`, `neubrutalism`, `glass`, `claymorphism` |
 | `display` | `auto`, `mobile`, `tablet`, `desktop` |
 | `table` | `default`, `weekly`, `monthly`, `yearly` |

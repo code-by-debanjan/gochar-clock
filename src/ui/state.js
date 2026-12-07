@@ -12,7 +12,7 @@ export const CHOICES = {
   moon:     ['transit', ...RASHI_IDS],
   outer:    ['no', 'yes'],
   ayan:     [...AYANAMSAS.map((a) => a.id), 'custom'],
-  theme:    ['auto', 'day', 'night'],
+  theme:    ['day', 'night', 'auto'],
   style:    STYLE_IDS,
   display:  ['auto', 'mobile', 'tablet', 'desktop'],
   table:    ['default', 'weekly', 'monthly', 'yearly'],

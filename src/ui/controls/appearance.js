@@ -5,7 +5,7 @@ import { STYLES } from '../style.js';
 export function mountAppearance(container, store) {
   const s = store.state;
   const theme = selectEl({ id: 'theme', value: s.theme, onChange: (v) => store.set({ theme: v }),
-    options: [['auto', 'Match device'], ['day', 'Day'], ['night', 'Night']] });
+    options: [['day', 'Day'], ['night', 'Night'], ['auto', 'Match device']] });
   const display = selectEl({ id: 'display', value: s.display, onChange: (v) => store.set({ display: v }),
     options: [['auto', 'Fit this screen'], ['mobile', 'Mobile'], ['tablet', 'Tablet'], ['desktop', 'PC']] });
   const style = selectEl({ id: 'style', value: s.style, onChange: (v) => store.set({ style: v }), options: STYLES });

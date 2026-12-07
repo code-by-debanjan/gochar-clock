@@ -20,6 +20,13 @@ test('style defaults to minimal and accepts the known designs', () => {
   assert.equal(createStore('?style=retro').state.style, 'minimal');
 });
 
+test('theme defaults to day and still accepts night and auto', () => {
+  assert.equal(createStore('').state.theme, 'day');
+  assert.equal(createStore('?theme=night').state.theme, 'night');
+  assert.equal(createStore('?theme=auto').state.theme, 'auto');
+  assert.equal(createStore('?theme=dusk').state.theme, 'day');
+});
+
 test('listeners receive only the keys that changed', () => {
   const store = createStore('');
   let got = null;
