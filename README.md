@@ -31,6 +31,9 @@ Requires Node 20.19 or newer.
   the Lagna chart, with Mesha at the top. In every style, the chosen rashi is house 1.
 - **Moment controls.** Step by ±1 hour, day, week, month or year. You can also pick any date, or fast-forward at up to
   a year per second.
+- **Chart scrolling.** Check Scroll under Moment to reveal a positive whole-number step and Days, Weeks, Months or
+  Years. With the pointer over either chart, wheel up moves back by that amount and wheel down moves forward.
+  Scrolling pauses live time and fast-forward; uncheck Scroll to restore normal page scrolling over the charts.
 - **Graha table.** The Default view shows positions now and each graha's next sign change. The Weekly, Monthly and
   Yearly views take a calendar range and show positions on the first day, then every rashi, nakshatra and pada change,
   plus retrograde and direct stations.

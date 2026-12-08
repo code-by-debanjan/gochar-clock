@@ -24,11 +24,46 @@ export function mountMoment(container, store) {
 
   const now = h('button', { type: 'button', class: 'primary', onClick: () => store.set({ live: true, speed: 0, t: Date.now() }) }, 'Show now');
 
+  const scrollStep = h('input', { type: 'number', id: 'scrollStep', min: '1', step: '1',
+    max: String(Number.MAX_SAFE_INTEGER), required: true, value: store.state.scrollStep });
+  scrollStep.addEventListener('input', () => {
+    scrollStep.setCustomValidity('');
+    if (scrollStep.validity.valid) store.set({ scrollStep: scrollStep.valueAsNumber });
+  });
+  const scrollUnit = selectEl({ id: 'scrollUnit',
+    options: [['day', 'Days'], ['week', 'Weeks'], ['month', 'Months'], ['year', 'Years']],
+    value: store.state.scrollUnit, onChange: (v) => store.set({ scrollUnit: v }) });
+  const scrollFields = h('div', { class: 'field-row', id: 'scrollFields', hidden: store.state.scroll !== 'yes' },
+    field('Scroll step', scrollStep), field('Scroll unit', scrollUnit));
+  const scroll = h('input', { type: 'checkbox', id: 'scrollEnabled', checked: store.state.scroll === 'yes',
+    'aria-controls': 'scrollFields' });
+  scroll.addEventListener('change', () => {
+    store.set({ scroll: scroll.checked ? 'yes' : 'no' });
+    scrollFields.hidden = !scroll.checked;
+    if (scroll.checked) scrollStep.focus();
+  });
+
   container.append(group('g-moment', 'Moment',
     h('div', { class: 'step-grid' }, back, fwd),
-    h('div', { class: 'field-row' }, now, field('Date and time', dt), field('Fast-forward', speed))));
+    h('div', { class: 'field-row' }, now, field('Date and time', dt), field('Fast-forward', speed)),
+    h('label', { class: 'scroll-toggle' }, scroll, 'Scroll'),
+    scrollFields,
+    h('p', { class: 'hint' }, 'Enable Scroll, then use the wheel over either chart: up goes back, down goes forward.')));
 
   return {
+    onWheel(event) {
+      if (store.state.scroll !== 'yes' || event.ctrlKey || !event.deltaY) return;
+      event.preventDefault();
+      scrollStep.setCustomValidity('');
+      if (!scrollStep.reportValidity()) return;
+      const t = shiftTime(store.state.t, store.state.scrollUnit, Math.sign(event.deltaY) * scrollStep.valueAsNumber);
+      if (!Number.isFinite(t)) {
+        scrollStep.setCustomValidity('This step goes beyond the supported date range. Choose a smaller value.');
+        scrollStep.reportValidity();
+        return;
+      }
+      store.set({ live: false, speed: 0, t });
+    },
     /** Keep inputs in step with the shown moment (called every tick). */
     sync(state) {
       if (document.activeElement !== dt) dt.value = toLocalInput(state.t);
