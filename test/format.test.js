@@ -19,3 +19,16 @@ test('date inputs round-trip', () => {
   assert.equal(toDateInput(parseDateInput('2027-03-15')), '2027-03-15');
   assert.ok(Number.isNaN(parseDateInput('15/03/2027')));
 });
+
+test('multi-unit scroll steps work in both directions', () => {
+  const start = new Date(2028, 5, 15, 9, 0).getTime();
+  for (const [unit, back, forward] of [
+    ['day', '2028-06-09', '2028-06-21'],
+    ['week', '2028-05-04', '2028-07-27'],
+    ['month', '2027-12-15', '2028-12-15'],
+    ['year', '2022-06-15', '2034-06-15'],
+  ]) {
+    assert.equal(toDateInput(shiftTime(start, unit, -6)), back);
+    assert.equal(toDateInput(shiftTime(start, unit, 6)), forward);
+  }
+});

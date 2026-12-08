@@ -18,6 +18,8 @@ export const CHOICES = {
   table:    ['default', 'weekly', 'monthly', 'yearly'],
   levels:   ['pada', 'nakshatra', 'rashi'],
   stations: ['yes', 'no'],
+  scroll:   ['no', 'yes'],
+  scrollUnit: ['day', 'week', 'month', 'year'],
 };
 
 const toPlace = ([place, lat, lon]) => ({ lat, lon, place });
@@ -54,10 +56,12 @@ function readParams(search, timeZone) {
   if (lat != null && lon != null) Object.assign(out, { lat, lon, place: p.get('place') || '' });
   else Object.assign(out, placeForTimeZone(timeZone));
   out.ayanval = num('ayanval', 15, 30) ?? DEFAULT_CUSTOM_AYANAMSA;
+  const scrollStep = Number(p.get('scrollStep'));
+  out.scrollStep = Number.isSafeInteger(scrollStep) && scrollStep > 0 ? scrollStep : 1;
   return out;
 }
 
-const PERSISTED = [...Object.keys(CHOICES), 'lat', 'lon', 'place', 'ayanval'];
+const PERSISTED = [...Object.keys(CHOICES), 'lat', 'lon', 'place', 'ayanval', 'scrollStep'];
 
 export function createStore(search = typeof location !== 'undefined' ? location.search : '', timeZone = deviceTimeZone()) {
   const state = {
@@ -74,6 +78,7 @@ export function createStore(search = typeof location !== 'undefined' ? location.
         const v = state[k];
         if (k === 'lat' || k === 'lon') p.set(k, v.toFixed(4));
         else if (k === 'ayanval') { if (state.ayan === 'custom') p.set(k, v); }
+        else if (k === 'scrollStep') { if (v !== 1) p.set(k, v); }
         else if (k === 'place') { if (v) p.set(k, v); }
         else if (v !== CHOICES[k][0]) p.set(k, v); // keep URLs short: omit defaults
       }

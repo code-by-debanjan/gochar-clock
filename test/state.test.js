@@ -67,3 +67,17 @@ test('listeners receive only the keys that changed', () => {
   store.set({ chart: 'north', lagna: 'now' });
   assert.deepEqual(got, ['chart']);
 });
+
+test('chart scrolling is opt-in and its settings can be shared', () => {
+  const defaults = createStore('').state;
+  assert.deepEqual([defaults.scroll, defaults.scrollStep, defaults.scrollUnit], ['no', 1, 'day']);
+  const shared = createStore('?scroll=yes&scrollStep=6&scrollUnit=week').state;
+  assert.deepEqual([shared.scroll, shared.scrollStep, shared.scrollUnit], ['yes', 6, 'week']);
+});
+
+test('invalid scroll settings fall back to a positive whole-day step', () => {
+  for (const step of ['', '0', '-6', '1.5', 'Infinity', '6abc', '9007199254740992']) {
+    const { state } = createStore(`?scroll=maybe&scrollStep=${step}&scrollUnit=hour`);
+    assert.deepEqual([state.scroll, state.scrollStep, state.scrollUnit], ['no', 1, 'day']);
+  }
+});

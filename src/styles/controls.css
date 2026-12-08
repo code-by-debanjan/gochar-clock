@@ -15,6 +15,9 @@
 .step-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .step-row button { padding: 6px 4px; white-space: nowrap; }
 .field-row > .primary { align-self: flex-end; }
+.scroll-toggle { display: flex; align-items: center; gap: 8px; margin-top: 10px; cursor: pointer; }
+.scroll-toggle input { min-height: 0; }
+.field-row[hidden] { display: none; }
 .msg { font-size: 14px; color: var(--muted); min-height: 1.4em; margin: 6px 0 0; }
 .msg.err { color: var(--kumkum); }
 .place-now { margin: 0 0 4px; }

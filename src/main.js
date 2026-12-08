@@ -41,6 +41,9 @@ const settings = $('settings');
 let lastGroup = null;
 settings.addEventListener('change', (e) => { lastGroup = e.target.closest('details.group')?.id ?? null; }, true);
 const moment = mountMoment(settings, store);
+for (const id of ['lagnaChart', 'moonChart']) {
+  $(id).addEventListener('wheel', moment.onWheel, { passive: false });
+}
 mountPlace(settings, store);
 mountChartSettings(settings, store);
 const ayanamsa = mountAyanamsa(settings, store);
