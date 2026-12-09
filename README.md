@@ -36,7 +36,8 @@ Requires Node 20.19 or newer.
   along their degree line without changing longitude. Very dense conjunctions use smaller badges to prevent overlap;
   tooltips retain full degree/minute positions. This applies with or without Chalit. The clock is unchanged.
 - **Chalit Bhavas.** Enable Chalit Chart to overlay red dashed house-start markers and red B1–B12 labels
-  on every chart, including the clock. Porphyry Houses
+  on every chart, including the clock. In Start mode only the B1 line is deep blue to identify the exact
+  Lagna; the other lines and all B-labels stay red. Porphyry Houses
   (Sripati) traditionally uses the Ascendant as the first bhava madhya; Placidus (KP) uses it as the first house start.
   Either position can be selected independently for either system, and changing systems retains your position choice.
   Start uses calculated divisions as boundaries; Middle uses them as bhava madhyas and bisects adjacent divisions.

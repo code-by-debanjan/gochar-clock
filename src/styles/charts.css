@@ -1,5 +1,5 @@
 /* Chart containers. Each chart is an SVG that scales to its column. */
 .chart svg { width: 100%; height: auto; display: block; font-family: var(--font-body); }
 .chart { max-width: 640px; margin: 0 auto; }
-.north-chalit-overlay .chalit-boundary line { stroke: var(--kumkum); stroke-width: 1.8; }
+.north-chalit-overlay .chalit-boundary line { stroke-width: 1.8; }
 .north-chalit-overlay .chalit-boundary text { font-size: 10px; fill: var(--kumkum); }

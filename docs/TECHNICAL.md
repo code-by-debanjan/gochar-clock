@@ -218,6 +218,8 @@ All renderers take the same model, built in `charts/models.js`:
 Each chart shows the ascendant as a "La" chip, so the true Lagna stays visible even when house 1 is a chosen rashi.
 
 Chalit boundaries are optional and do not reassign or duplicate planet chips. The clock uses angular longitude.
+The shared `bhavaMarker` uses `--lagna-line` for B1 only when `bhavas.position` is `start`, across every
+renderer; other lines and all B-labels retain `--kumkum`. The blue token is brighter in Night theme.
 North Indian charts draw kumkum-red dashed rays inside the polygon containing each calculated boundary's sign.
 Rays originate at the chart centre for diamond regions or the inner junction for triangles. Map 0..30 degrees
 counter-clockwise along the opposite outer edges (two edges for diamonds, one for triangles), then join that

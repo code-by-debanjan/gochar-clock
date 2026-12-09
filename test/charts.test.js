@@ -94,7 +94,9 @@ test('all chart styles overlay twelve dashed boundaries without moving Rashi chi
       assert.equal((svg.match(/stroke-dasharray="4 3"/g) || []).length, 12);
       const boundaries = [...svg.matchAll(/<g class="chalit-boundary"[\s\S]*?<\/g>/g)];
       boundaries.forEach(([boundary]) => {
-        assert.match(boundary, /<line[^>]*stroke="var\(--kumkum\)"/, `${style} boundary line`);
+        const isLagna = chalitPosition === 'start' && boundary.includes('data-house="1"');
+        const stroke = boundary.match(/<line[^>]*stroke="([^"]+)"/)[1];
+        assert.equal(stroke, isLagna ? 'var(--lagna-line)' : 'var(--kumkum)', `${style} ${chalitPosition} boundary line`);
         assert.match(boundary, /<text[^>]*fill="var\(--kumkum\)"/, `${style} boundary label`);
       });
       assert.doesNotMatch(svg, /NaN|Infinity/);
@@ -105,6 +107,10 @@ test('all chart styles overlay twelve dashed boundaries without moving Rashi chi
     const legend = chartCaptions(state, m.house1, bhavas).chalit;
     assert.ok(legend.includes(`Asc at ${chalitPosition}`));
     assert.equal(legend.includes('modified convention'), chalitPosition !== (chalitType === 'placidus' ? 'start' : 'middle'));
+    for (const chart of Object.keys(RENDERERS)) {
+      const caption = chartCaptions({ ...state, chart }, m.house1, bhavas).chalit;
+      assert.equal(caption.includes('B1 line is deep blue to identify the exact Lagna'), chalitPosition === 'start', chart);
+    }
   }
 });
 

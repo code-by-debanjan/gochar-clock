@@ -3,6 +3,7 @@
   --bg: #F5F3FA; --surface: #FFFFFF; --ink: #1E2350; --muted: #555A82; --line: #D4D0E6;
   --turmeric: #B97C0C; --turmeric-soft: rgba(217, 154, 30, .22); --moon-soft: rgba(110, 130, 190, .24);
   --peacock: #1B6F6F; --kumkum: #B3262E; --on-accent: #FFFFFF;
+  --lagna-line: #1E40AF;
   --ring-a: #ECE8F7; --ring-b: #E1DBF1; --disc: #FFFFFF;
   --font-body: "Mukta", system-ui, sans-serif;
   --font-display: "Tiro Devanagari Sanskrit", Georgia, serif;
@@ -23,6 +24,7 @@
   --bg: #10142B; --surface: #171C3A; --ink: #ECE9FB; --muted: #A6A9CC; --line: #2F3566;
   --turmeric: #F0B43C; --turmeric-soft: rgba(240, 180, 60, .22); --moon-soft: rgba(160, 180, 240, .24);
   --peacock: #5CC2BC; --kumkum: #F2747A; --on-accent: #10142B;
+  --lagna-line: #7899FF;
   --ring-a: #1B2148; --ring-b: #232A58; --disc: #141935;
   color-scheme: dark;
 }
