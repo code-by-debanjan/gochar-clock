@@ -1,7 +1,7 @@
 // East Indian chart: signs are fixed. Mesha is the top middle box and signs run
 // counter-clockwise; each corner square is split diagonally into two signs.
 import { RASHIS, houseOf } from '../../astro/index.js';
-import { svgOpen, pathFrom, centroid, lerp, f2, itemsInSign, renderItems, textBlock, bhavasInSign } from './shared.js';
+import { svgOpen, pathFrom, centroid, lerp, f2, renderDegreeItems, textBlock, bhavasInSign } from './shared.js';
 
 const S = 400, a = S / 3, b = (2 * S) / 3;
 /** Region polygon of each sign, Mesha (0) to Meena (11). */
@@ -29,28 +29,32 @@ function rightAngle(poly) {
 }
 
 export function renderEast(model) {
-  let s = svgOpen('-8 -8 416 416', model.label);
+  let s = svgOpen('-22 -22 444 444', model.label);
   let overlays = '', content = '';
+  const regions = [], reserved = [];
   EAST_REGIONS.forEach((poly, sign) => {
     const house = houseOf(sign, model.house1);
     const box = poly.length === 4;
-    const items = itemsInSign(model, sign);
+    const inner = box ? null : poly.reduce((best, p) =>
+      Math.hypot(p[0] - S / 2, p[1] - S / 2) < Math.hypot(best[0] - S / 2, best[1] - S / 2) ? p : best);
+    const horizontal = sign === 3 || sign === 9;
+    regions.push({ sign, poly, inner, horizontal });
     s += `<path d="${pathFrom(poly)}" fill="${house === 1 ? model.tint : box ? 'var(--ring-a)' : 'var(--surface)'}" stroke="var(--line)" stroke-width="1.2"><title>${RASHIS[sign].name}: house ${house}</title></path>`;
-    overlays += bhavasInSign(model, sign, poly);
+    overlays += bhavasInSign(model, sign, poly, inner, horizontal);
     const label = (x, y) => `<text x="${f2(x)}" y="${f2(y)}" text-anchor="middle" font-size="10" fill="var(--muted)">${RASHIS[sign].name}</text>`;
+    let lx, ly;
     if (box) {
       const [cx, cy] = centroid(poly);
-      content += label(cx, cy - 40) + renderItems(items, cx, cy + 4, 2);
+      [lx, ly] = [cx, cy - 40];
     } else {
-      // Stack label and chips (one per row) as a block centred near the right-angle corner.
-      const [ax, ay] = lerp(centroid(poly), rightAngle(poly), 0.25);
-      const blockH = 14 + items.length * 17;
-      const top = ay - blockH / 2;
-      content += label(ax, top + 10) + renderItems(items, ax, top + 14 + (items.length * 17) / 2, 1);
+      [lx, ly] = lerp(centroid(poly), rightAngle(poly), 0.25);
     }
+    content += label(lx, ly);
+    reserved.push({ x: lx, y: ly - 4, width: RASHIS[sign].name.length * 6 + 4, height: 14 });
   });
   s += overlays + content;
   s += `<rect x="${a}" y="${a}" width="${a}" height="${a}" fill="var(--disc)" stroke="var(--line)" stroke-width="1.2"/>`;
-  s += textBlock(model.info.map((l) => ({ ...l, size: Math.min(l.size || 13, l.deva ? 26 : 20) })), S / 2, S / 2, a - 14);
+  s += textBlock(model.info.map((l) => ({ ...l, size: Math.min(l.size || 13, l.deva ? 26 : 20) })), S / 2, S / 2, a - 44);
+  s += renderDegreeItems(model, regions, reserved);
   return s + '</svg>';
 }

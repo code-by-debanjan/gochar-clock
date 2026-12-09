@@ -10,6 +10,15 @@ const sky = createSky();
 const positions = sky.positions(jd, 23.1765, 75.7885);
 const baseState = { t: Date.parse('2024-01-01T00:00:00Z'), lagna: 'now', moon: 'transit' };
 const models = (patch = {}) => buildChartModels(positions, { ...baseState, ...patch }, { ayanamsaName: 'Lahiri', ayanamsaDeg: 24.19 });
+const plottedItems = (svg) => [...svg.matchAll(/class="degree-item" data-key="([^"]+)" data-degree="([^"]+)" data-longitude="([^"]+)" data-sign="([^"]+)" data-x="([^"]+)" data-y="([^"]+)" data-scale="([^"]+)"/g)]
+  .map(([, key, degree, lon, sign, x, y, scale]) => ({ key, degree: +degree, lon: +lon, sign: +sign, x: +x, y: +y, scale: +scale }));
+
+function assertNoChipOverlap(items) {
+  items.forEach((a, i) => items.slice(i + 1).forEach((b) => {
+    assert.ok(Math.abs(a.x - b.x) >= 20 * (a.scale + b.scale) - 0.02
+      || Math.abs(a.y - b.y) >= 8 * (a.scale + b.scale) - 0.02, `${a.key} overlaps ${b.key}`);
+  }));
+}
 
 test('every chart style renders an SVG with one chip per graha plus the Lagna', () => {
   for (const style of Object.keys(RENDERERS)) {
@@ -83,6 +92,11 @@ test('all chart styles overlay twelve dashed boundaries without moving Rashi chi
         assert.equal(lon, bhavas.boundaries[house - 1]);
       }
       assert.equal((svg.match(/stroke-dasharray="4 3"/g) || []).length, 12);
+      const boundaries = [...svg.matchAll(/<g class="chalit-boundary"[\s\S]*?<\/g>/g)];
+      boundaries.forEach(([boundary]) => {
+        assert.match(boundary, /<line[^>]*stroke="var\(--kumkum\)"/, `${style} boundary line`);
+        assert.match(boundary, /<text[^>]*fill="var\(--kumkum\)"/, `${style} boundary label`);
+      });
       assert.doesNotMatch(svg, /NaN|Infinity/);
       assert.deepEqual(model.grahas, positions.grahas);
       assert.deepEqual(model.ascendant, positions.ascendant);
@@ -116,17 +130,165 @@ test('North Chalit rays preserve planet chips and leave other chart styles uncha
     const normal = renderChart('north', { ...model, bhavas: null });
     assert.match(svg, /class="north-chalit-overlay"/);
     assert.equal((svg.match(/<rect /g) || []).length, (normal.match(/<rect /g) || []).length);
-    assert.deepEqual(svg.match(/<g><title>[\s\S]*?<\/g>/g), normal.match(/<g><title>[\s\S]*?<\/g>/g));
+    const positionsOnly = (html) => plottedItems(html).map(({ key, degree, lon, sign }) => ({ key, degree, lon, sign }));
+    assert.equal(plottedItems(svg).length, model.grahas.length + 1);
+    assert.deepEqual(positionsOnly(svg), positionsOnly(normal));
     assert.ok(svg.indexOf('north-chalit-overlay') < svg.indexOf('class="rashi-label"'));
     assert.doesNotMatch(normal, /north-chalit-overlay/);
   }
   const legend = chartCaptions(state, m.house1, bhavas).chalit;
   assert.match(legend, /red dashed B1–B12 fan from the centre or inner corners/);
-  assert.match(legend, /schematic/);
+  assert.match(legend, /same 0°–30° degree rays/);
   assert.doesNotMatch(legend, /left to right/);
   for (const style of ['clock', 'south', 'east']) {
     assert.doesNotMatch(renderChart(style, m.lagna), /north-chalit-overlay/);
     assert.doesNotMatch(chartCaptions({ ...state, chart: style }, m.house1, bhavas).chalit, /fan from the centre/);
+  }
+});
+
+test('square charts place grahas and Lagna at fractional degrees on the same line as Bhava markers', () => {
+  for (const sign of Array.from({ length: 12 }, (_, i) => i)) {
+    const degree = 9.25, lon = sign * 30 + degree;
+    const model = {
+      ...models().lagna, house1: 0,
+      grahas: [{ ...positions.grahas[0], rashi: sign, degree, lon }],
+      ascendant: { rashi: sign, degree, lon },
+      bhavas: { system: 'placidus', position: 'start', boundaries: [lon] },
+    };
+    for (const style of ['north', 'south', 'east']) {
+      const svg = renderChart(style, model), items = plottedItems(svg);
+      assert.equal(items.length, 2);
+      const boundary = svg.match(/class="chalit-boundary" data-house="1"[\s\S]*?<line x1="([^"]+)" y1="([^"]+)" x2="([^"]+)" y2="([^"]+)"/).slice(1).map(Number);
+      const [x1, y1, x2, y2] = boundary;
+      for (const item of items) {
+        assert.equal(item.degree, degree);
+        assert.equal(item.lon, lon);
+        const distance = Math.abs((item.x - x1) * (y2 - y1) - (item.y - y1) * (x2 - x1)) / Math.hypot(x2 - x1, y2 - y1);
+        assert.ok(distance < 0.02, `${style} ${item.key} degree alignment: ${distance}`);
+        if (sign === 0 && style === 'south') assert.ok(Math.abs(item.x - (100 + 100 * degree / 30)) < 0.01);
+        if (sign === 0 && style === 'east') assert.ok(Math.abs(item.x - (400 / 3 + 400 / 3 * degree / 30)) < 0.01);
+        if (sign === 0 && style === 'north') {
+          const endX = 300 - 100 * degree / 15, endY = 100 - 100 * degree / 15;
+          assert.ok(Math.abs((item.x - 200) * (endY - 200) - (item.y - 200) * (endX - 200)) / Math.hypot(endX - 200, endY - 200) < 0.02);
+        }
+      }
+      assertNoChipOverlap(items);
+      assert.ok(items[0].x !== items[1].x || items[0].y !== items[1].y);
+    }
+  }
+});
+
+test('South Chalit markers use corner fans, horizontal sides and vertical top/bottom boxes', () => {
+  for (const degree of [0, 15, 29.99]) {
+    const t = degree / 30, first = t <= 0.5;
+    const expected = [
+      [[100 + 100 * t, 0], [100 + 100 * t, 100]],
+      [[200 + 100 * t, 0], [200 + 100 * t, 100]],
+      [[300, 100], first ? [400, 100 - 200 * t] : [500 - 200 * t, 0]],
+      [[300, 100 + 100 * t], [400, 100 + 100 * t]],
+      [[300, 200 + 100 * t], [400, 200 + 100 * t]],
+      [[300, 300], first ? [300 + 200 * t, 400] : [400, 500 - 200 * t]],
+      [[200 + 100 * t, 300], [200 + 100 * t, 400]],
+      [[100 + 100 * t, 300], [100 + 100 * t, 400]],
+      [[100, 300], first ? [0, 300 + 200 * t] : [200 * t - 100, 400]],
+      [[0, 200 + 100 * t], [100, 200 + 100 * t]],
+      [[0, 100 + 100 * t], [100, 100 + 100 * t]],
+      [[100, 100], first ? [100 - 200 * t, 0] : [0, 200 * t - 100]],
+    ];
+    for (const base of [models().lagna, models().moon]) {
+      const model = { ...base, bhavas: { system: 'placidus', boundaries: expected.map((_, sign) => sign * 30 + degree) } };
+      const svg = renderChart('south', model);
+      const markers = [...svg.matchAll(/class="chalit-boundary" data-house="(\d+)" data-longitude="([^"]+)"[\s\S]*?<line x1="([^"]+)" y1="([^"]+)" x2="([^"]+)" y2="([^"]+)"/g)];
+      assert.equal(markers.length, 12);
+      markers.forEach(([, house, lon, ...coords], sign) => {
+        assert.equal(+house, sign + 1);
+        assert.equal(+lon, sign * 30 + degree);
+        coords.map(Number).forEach((value, i) => assert.ok(Math.abs(value - expected[sign].flat()[i]) < 0.01,
+          `${RASHIS[sign].name} at ${degree} degrees, coordinate ${i}: ${value}`));
+      });
+      assert.equal((svg.match(/stroke-dasharray="4 3"/g) || []).length, 12);
+      assertNoChipOverlap(plottedItems(svg));
+    }
+  }
+});
+
+test('East Chalit markers fan from the central panel and cross side boxes horizontally', () => {
+  const a = 400 / 3, b = 800 / 3;
+  for (const degree of [0, 15, 29.99]) {
+    const t = degree / 30;
+    const expected = [
+      [[a + a * t, 0], [a + a * t, a]],
+      [[a, a], [a * (1 - t), 0]],
+      [[a, a], [0, a * t]],
+      [[0, a + a * t], [a, a + a * t]],
+      [[a, b], [0, b + a * t]],
+      [[a, b], [a * t, 400]],
+      [[a + a * t, b], [a + a * t, 400]],
+      [[b, b], [400 - a * t, 400]],
+      [[b, b], [400, 400 - a * t]],
+      [[b, a + a * t], [400, a + a * t]],
+      [[b, a], [400, a * (1 - t)]],
+      [[b, a], [400 - a * t, 0]],
+    ];
+    for (const base of [models().lagna, models().moon]) {
+      const model = { ...base, bhavas: { system: 'placidus', boundaries: expected.map((_, sign) => sign * 30 + degree) } };
+      const svg = renderChart('east', model);
+      const markers = [...svg.matchAll(/class="chalit-boundary" data-house="(\d+)" data-longitude="([^"]+)"[\s\S]*?<line x1="([^"]+)" y1="([^"]+)" x2="([^"]+)" y2="([^"]+)"/g)];
+      assert.equal(markers.length, 12);
+      markers.forEach(([, house, lon, ...coords], sign) => {
+        assert.equal(+house, sign + 1);
+        assert.equal(+lon, sign * 30 + degree);
+        coords.map(Number).forEach((value, i) => assert.ok(Math.abs(value - expected[sign].flat()[i]) < 0.01,
+          `${RASHIS[sign].name} at ${degree} degrees, coordinate ${i}: ${value}`));
+      });
+      assert.equal((svg.match(/stroke-dasharray="4 3"/g) || []).length, 12);
+      assertNoChipOverlap(plottedItems(svg));
+    }
+  }
+});
+
+test('same-degree conjunctions stack without overlapping, including Lagna and all optional grahas', () => {
+  const all = createSky({ outer: true }).positions(jd, 23.1765, 75.7885);
+  const degree = 9;
+  for (const sign of [0, 1, 2]) {
+    const model = {
+      ...models().lagna, house1: 0,
+      grahas: all.grahas.map((g) => ({ ...g, rashi: sign, degree, lon: sign * 30 + degree })),
+      ascendant: { rashi: sign, degree, lon: sign * 30 + degree },
+    };
+    for (const style of ['north', 'south', 'east']) {
+      const svg = renderChart(style, model), items = plottedItems(svg);
+      assert.equal(items.length, all.grahas.length + 1);
+      assertNoChipOverlap(items);
+      const sorted = [...items].sort((a, b) => a.x - b.x || a.y - b.y);
+      const a = sorted[0], b = sorted[sorted.length - 1], length = Math.hypot(b.x - a.x, b.y - a.y);
+      assert.ok(length > 0);
+      for (const item of items) {
+        assert.equal(item.degree, degree);
+        assert.ok(Math.abs((item.x - a.x) * (b.y - a.y) - (item.y - a.y) * (b.x - a.x)) / length < 0.03);
+      }
+      assert.doesNotMatch(svg, /NaN|Infinity/);
+    }
+  }
+});
+
+test('degree placement handles close positions across sign boundaries without clipping or overlapping chips', () => {
+  const model = {
+    ...models().lagna, house1: 11,
+    grahas: positions.grahas.map((g, i) => {
+      const sign = i % 2 ? 0 : 11, degree = [0, 0.01, 29.99][i % 3];
+      return { ...g, rashi: sign, degree, lon: sign * 30 + degree };
+    }),
+    ascendant: { rashi: 0, degree: 0, lon: 0 },
+  };
+  for (const style of ['north', 'south', 'east']) {
+    const items = plottedItems(renderChart(style, model));
+    assert.equal(items.length, model.grahas.length + 1);
+    assertNoChipOverlap(items);
+    for (const item of items) {
+      assert.ok(item.x - 20 * item.scale >= -22 && item.x + 20 * item.scale <= 422);
+      assert.ok(item.y - 8 * item.scale >= -22 && item.y + 8 * item.scale <= 422);
+    }
   }
 });
 

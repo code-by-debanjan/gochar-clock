@@ -20,7 +20,9 @@ Requires Node 20.19 or newer.
 
 1. Push this folder to a GitHub repository on the `main` branch.
 2. In the repository, open **Settings → Pages** and set **Source** to **GitHub Actions**.
-3. Every push to `main` now runs the tests, builds, and publishes to `https://<user>.github.io/<repo>/`.
+3. Open **Actions → Test and deploy to GitHub Pages → Run workflow**, select `main`, and run it.
+   The workflow runs the tests, builds, and publishes to `https://<user>.github.io/<repo>/`.
+   Deployment is manual; pushing to `main` does not publish automatically.
 
 ## Features
 
@@ -29,7 +31,12 @@ Requires Node 20.19 or newer.
   they remain selected when switching to another style.
 - **Four chart styles.** These are Clock (the default), North Indian, South Indian and East Indian. The Clock shows only
   the Lagna chart, with Mesha at the top. In every style, the chosen rashi is house 1.
-- **Chalit Bhavas.** Enable Chalit Chart to overlay dashed house-start markers on every chart. Porphyry Houses
+- **Degree-scaled chart positions.** North, South and East Indian charts place every graha and Lagna on its actual
+  0°–30° position within its rashi, using the same scale as Chalit markers. Close or identical positions stack
+  along their degree line without changing longitude. Very dense conjunctions use smaller badges to prevent overlap;
+  tooltips retain full degree/minute positions. This applies with or without Chalit. The clock is unchanged.
+- **Chalit Bhavas.** Enable Chalit Chart to overlay red dashed house-start markers and red B1–B12 labels
+  on every chart, including the clock. Porphyry Houses
   (Sripati) traditionally uses the Ascendant as the first bhava madhya; Placidus (KP) uses it as the first house start.
   Either position can be selected independently for either system, and changing systems retains your position choice.
   Start uses calculated divisions as boundaries; Middle uses them as bhava madhyas and bisects adjacent divisions.
@@ -37,11 +44,13 @@ Requires Node 20.19 or newer.
   ayanamsa; choosing Placidus does not automatically select a KP ayanamsa or calculate KP sub-lords.
   North Indian charts show red dashed B1–B12 rays from the chart centre for diamond regions or the inner corner of
   triangular regions. Each calculated house start maps to its sign's outer edges, running counter-clockwise from
-  0° to 30°. Planet chips remain schematic and are not duplicated or reassigned to Chalit houses.
+  0° to 30°. Planet chips share those degree rays and are not duplicated or reassigned to Chalit houses.
   A gold dot marks the exact Lagna degree: it lies on B1 in Start mode. In Middle mode, a gold ray marks
-  Bhava 1 madhya at that same exact Lagna degree, between its B1/B2 boundaries. The La chip remains schematic.
-  On South and East Indian charts, each sign's left-to-right span represents 0°–30°
-  for boundary markers only. Chalit data is place-based and Ascendant-based, not Moon-relative.
+  Bhava 1 madhya at that same exact Lagna degree, between its B1/B2 boundaries. The La chip follows the same degree line.
+  South and East top/bottom boxes map 0°–30° left-to-right. Side boxes map top-to-bottom with horizontal lines.
+  Corner regions use rays from the central panel corners to the outer edges (two edges per South corner box).
+  Grahas and Chalit boundaries always share a mapping.
+  Chalit data is place-based and Ascendant-based, not Moon-relative.
   Unavailable calculations show a warning and omit the markers rather than switching systems.
 - **Moment controls.** Step by ±1 hour, day, week, month or year. You can also pick any date, or fast-forward at up to
   a year per second.
@@ -52,11 +61,8 @@ Requires Node 20.19 or newer.
   Yearly views take a calendar range and show positions on the first day, then every rashi, nakshatra and pada change,
   plus retrograde and direct stations.
 - **Panchang.** It shows tithi, nakshatra, yoga and karana, each with its end time.
-- **Ayanamsa list.** True Lahiri appears above Trad. Lahiri (Chitrapaksha), followed by B. V. Raman,
-  Sri Yukteshwar and a custom value. Traditional Lahiri remains the default and existing `ayan=lahiri` links
-  retain their values. True Lahiri (`ayan=true-lahiri`) anchors Spica (Chitra) at 180° sidereal longitude using
-  Hipparcos-2 proper motion and IAU 2006 precession. It uses the geometric, mean-ecliptic convention without
-  annual aberration or nutation; reference software using apparent positions can differ by arcseconds.
+- **Ayanamsa list.** Lahiri (Chitrapaksha) is the default, followed by B. V. Raman,
+  Sri Yukteshwar and a custom value. Existing `ayan=lahiri` links retain their values.
 - **City search.** It is powered by Open-Meteo, with device location or typed coordinates as fallbacks.
 - **Place time.** The clock, charts and event times use the selected place's time zone; the browser's current local time
   is shown separately. Coordinate-based time zones are estimated offline. Date and time entry uses the place's time zone;
@@ -68,6 +74,42 @@ Requires Node 20.19 or newer.
 - **Styles.** Appearance → Style switches the whole UI design: Minimal, Neumorphism, Neubrutalism, Glass UI or Claymorphism. Each works in Day and Night.
 - **Display versions.** Mobile, Tablet and PC layouts are chosen automatically, or you can pick one.
 - **Shareable views.** Every setting is saved in the URL, so a view can be bookmarked or shared.
+
+## Screenshots
+
+Current views use Kolkata (22.5726° N, 88.3639° E), **10 Dec 2026 at 4:36 PM IST (Asia/Kolkata)**,
+the Day theme and the default **Lahiri (Chitrapaksha)** ayanamsa. Clock Time shows the selected moment;
+Local Time shows the browser's live time at capture.
+
+Chalit is enabled with **Placidus (KP)** and **Middle of the first house**, a modified convention.
+Dashed B1–B12 markers show house starts. The square charts place Lagna and grahas by their actual degree,
+stacking nearby positions without changing longitude.
+
+### Clock
+
+The single Lagna clock with rashi and nakshatra rings, the exact Lagna ray and optional Chalit boundaries.
+
+![Lagna clock with Lahiri ayanamsa, Chalit boundaries and separate clock and browser-local times](docs/screenshots/clock.png)
+
+### North Indian
+
+Lagna and Moon charts with red dashed Chalit rays and the gold exact-Lagna reference.
+
+![North Indian Lagna and Moon charts with degree-aligned grahas and dashed Chalit rays](docs/screenshots/north-indian.png)
+
+### South Indian
+
+Fixed rashi boxes with dashed fans from the central panel corners, horizontal side markers and vertical
+top/bottom markers. The middle of each corner box's degree span runs along its diagonal.
+
+![South Indian Lagna and Moon charts with degree-scaled grahas and Chalit boundaries](docs/screenshots/south-indian.png)
+
+### East Indian
+
+Dashed rays from the central panel corners, horizontal markers in the side boxes and vertical markers
+in the top/bottom boxes. Grahas follow the same degree lines.
+
+![East Indian Lagna and Moon charts with degree-aligned grahas and Chalit boundaries](docs/screenshots/east-indian.png)
 
 ## Using the astronomy engine on its own
 
@@ -93,5 +135,3 @@ arcminutes, and within about 1° for Pluto between 1800 and 2100. Rahu and Ketu 
 whole-sign houses, with optional Sripati/Placidus Chalit boundary overlays using the engine's approximate sidereal
 time and obliquity. Placidus cusps are solved numerically; polar calculations are explicitly unavailable.
 This is fine for study and for transit timing to the hour. For muhurta-grade precision, check a professional ephemeris.
-True Lahiri's ayanamsa is checked against independent geometric references within 0.05 arcsecond at test dates
-between 1800 and 2100. This does not increase the precision of the underlying planet or house geometry models.

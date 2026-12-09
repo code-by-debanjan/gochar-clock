@@ -56,8 +56,8 @@ export function chartCaptions(state, h1, bhavas = null) {
       ? 'The gold ray and dot mark the exact Lagna as Bhava 1 madhya (middle); B1 and B2 bound that house.'
       : 'The gold dot marks the exact Lagna on B1: Bhava 1 starts there.';
     const markers = state.chart === 'north'
-      ? `red dashed B1–B12 fan from the centre or inner corners to house starts. ${lagnaReference} Planet and La chips remain schematic. Chalit houses are Ascendant-based, not Moon-relative.`
-      : `dashed B1–B12 mark house starts for the selected moment and place, not Moon-relative houses.${state.chart === 'clock' ? '' : ' Within each sign, left to right represents 0°–30°; chip positions remain schematic.'}`;
+      ? `red dashed B1–B12 fan from the centre or inner corners to house starts. ${lagnaReference} Graha and La chips follow the same 0°–30° degree rays, stacking along a ray to avoid overlap. Chalit houses are Ascendant-based, not Moon-relative.`
+      : `dashed B1–B12 mark house starts for the selected moment and place, not Moon-relative houses.${state.chart === 'clock' ? '' : ` Graha and La chips share the 0°–30° scale: rays from the central panel corners in ${state.chart === 'east' ? 'triangles' : 'corner boxes'}, horizontal lines in side boxes and vertical lines in top/bottom boxes. Nearby chips stack along their degree lines without changing longitude.`}`;
     overlay = bhavas?.error ? `Chalit markers unavailable: ${bhavas.error}`
       : `Chalit overlay (${state.chalitType === 'placidus' ? 'Placidus' : 'Sripati'}, Asc at ${position}${traditional ? '' : '; modified convention'}): ${markers} Rashi placements are unchanged.`;
   }

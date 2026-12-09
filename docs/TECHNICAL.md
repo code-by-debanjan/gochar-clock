@@ -36,7 +36,6 @@ src/
     ascendant.js            Local sidereal time and tropical ascendant
     bhavas.js               Sripati house boundaries and numerical Placidus cusps
     ayanamsa.js             AYANAMSAS list and ayanamsaFunction(spec)
-    trueLahiri.js           Spica-based ayanamsa: Hipparcos-2 proper motion, IAU 2006 precession
     zodiac.js               Rashi / nakshatra / pada division, whole-sign houses
     search.js               findNextChange and refine (bisection to one minute)
     panchang.js             Tithi, karana, nakshatra, yoga and their end times
@@ -127,22 +126,11 @@ Sidereal longitude is `tropical − ayanamsa(jd)`.
 
 ### Ayanamsa
 
-Traditional Lahiri, Raman, Yukteshwar and custom values use a J2000 value that advances at 50.2888″ per year:
-`ayanamsa(jd) = j2000 + (jd − 2451545) × rate`. `AYANAMSAS` entries have either a `j2000` value or a date-dependent
-`calculate(jd)` function. The list is in UI display order; URL defaults explicitly preserve `lahiri` independently.
-
-True Lahiri (`true-lahiri`) computes Spica's tropical longitude minus 180 degrees. Its ICRS/J2000 position and
-proper motion come from [SIMBAD / Hipparcos-2, HIP 65474](https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=Spica).
-The proper-motion right-ascension component already includes cos(declination). Propagate the direction vector, then
-rotate to the mean ecliptic of date using IAU 2006 Fukushima-Williams precession with ICRS frame bias
-([IAU SOFA model documentation](https://www.iausofa.org/current-software)). This is a geometric stellar anchor:
-annual aberration, nutation, stellar parallax and perspective acceleration are not included. Test dates from 1800
-through 2100 agree with Swiss Ephemeris 2.10.03 `SIDM_TRUE_CITRA`, `FLG_MOSEPH | FLG_NONUT | FLG_TRUEPOS`
-within 0.05 arcsecond. Swiss Ephemeris is used only as an independent development reference and is not a dependency.
-
-True Lahiri appears before **Trad. Lahiri (Chitrapaksha)** in the control. The original `lahiri` algorithm, custom
-values and default are unchanged. Planets, Ascendant, panchang, transit searches and Chalit calculations all obtain
-the selected ayanamsa from the same configured sky.
+Lahiri, Raman, Yukteshwar and custom values use a J2000 value that advances at 50.2888″ per year:
+`ayanamsa(jd) = j2000 + (jd − 2451545) × rate`. `AYANAMSAS` entries have a `j2000` value and are in UI display order.
+**Lahiri (Chitrapaksha)** (`lahiri`) is the default; its calculation is unchanged.
+Planets, Ascendant, panchang, transit searches and Chalit calculations all obtain the selected ayanamsa
+from the same configured sky.
 
 ### Ascendant
 
@@ -234,15 +222,24 @@ North Indian charts draw kumkum-red dashed rays inside the polygon containing ea
 Rays originate at the chart centre for diamond regions or the inner junction for triangles. Map 0..30 degrees
 counter-clockwise along the opposite outer edges (two edges for diamonds, one for triangles), then join that
 point to the inner junction. B1–B12 labels sit near the outer ends; tooltips and data attributes retain the calculated
-start longitudes. This is a schematic degree mapping, not a classification of the underlying Rashi chips. The
+start longitudes. Graha and La chip centres use the same degree line. The
 chosen house-1 sign controls the sign-to-polygon mapping independently in the Lagna and Moon charts.
 A gold Lagna reference uses the same degree-to-edge projection as the dashed boundaries. In Start mode,
 its dot coincides with B1; in Middle mode a solid gold ray marks the first calculated madhya (exact Lagna).
-Neither convention replaces the Lagna with the rashi midpoint. The La chip stays schematic and planet
-chips are not moved. Middle refers to bhava madhya, not an assertion that unequal adjacent cusp gaps
+Neither convention replaces the Lagna with the rashi midpoint. Middle refers to bhava madhya, not an assertion that unequal adjacent cusp gaps
 have the same width.
-South and East charts map each sign's 0..30 degrees to its polygon's left-to-right span and retain dashed vertical
-slices. Lagna and Moon charts share the same geographic Chalit data, not Moon-relative house calculations.
+South/East top/bottom boxes map 0..30 degrees to left-to-right columns; side boxes map degrees top-to-bottom
+using horizontal lines. Corner regions fan from their central-panel vertex to the opposite outer edges.
+South corner boxes traverse two edges, with 15 degrees at the outer corner (the diagonal); East triangles
+traverse one edge, matching the split-corner layout.
+`degreeSegment` supplies the exact same geometry to grahas, Lagna and Chalit markers.
+`renderDegreeItems` packs compact badges along those segments: it excludes occupied one-dimensional intervals
+and chooses the free point closest to the preferred depth. It reserves rashi/Bhava labels and all already placed
+badges globally, including across adjacent signs. If a conjunction cannot fit, it retries at a uniform smaller
+scale without changing any degree. Chips include fractional-degree metadata and precise tooltips; visible degrees
+remain whole-degree labels. SVG margins accommodate badges centred on sign/chart boundaries.
+Placement is always enabled for the three square styles, without normalizing unequal Chalit houses to 30 degrees.
+Lagna and Moon charts share the same geographic Chalit data, not Moon-relative house calculations.
 
 To add a chart style, write `renderX(model)` in `src/ui/charts/x.js` and register it in `charts/index.js`. Then add the option in
 `controls/chartSettings.js` and the id in `CHOICES.chart` in `ui/state.js`.
@@ -255,7 +252,7 @@ To add a chart style, write `renderX(model)` in `src/ui/charts/x.js` and registe
 | `lagna` | `now`, `0`–`11` (Mesha–Meena) |
 | `moon` | `transit`, `0`–`11` |
 | `outer` | `no`, `yes` |
-| `ayan` | `lahiri` (default), `true-lahiri`, `raman`, `yukteshwar`, `custom` (+ `ayanval`) |
+| `ayan` | `lahiri` (default), `raman`, `yukteshwar`, `custom` (+ `ayanval`) |
 | `theme` | `day`, `night`, `auto` |
 | `style` | `minimal`, `neumorphism`, `neubrutalism`, `glass`, `claymorphism` |
 | `display` | `auto`, `mobile`, `tablet`, `desktop` |
