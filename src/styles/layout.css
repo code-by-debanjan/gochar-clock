@@ -12,6 +12,7 @@
 .dot.off { background: var(--turmeric); }
 .times { margin-bottom: 16px; }
 .times p { margin: 2px 0; }
+.hint.chalit-legend { margin: 0 0 16px; }
 
 .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-bottom: 32px; }
 .charts.single-chart { grid-template-columns: minmax(0, 640px); justify-content: center; }

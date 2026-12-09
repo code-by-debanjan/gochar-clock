@@ -3,7 +3,7 @@ import { RASHIS, NAKSHATRA_ABBR, NAK_SPAN, houseOf } from '../../astro/index.js'
 import { esc } from '../dom.js';
 import { fmtDeg } from '../format.js';
 import { GRAHA_COLORS } from './palette.js';
-import { f2, svgOpen, textBlock } from './shared.js';
+import { f2, svgOpen, textBlock, bhavaMarker } from './shared.js';
 import { D2R, rev } from '../../astro/math.js';
 
 const angDist = (a, b) => { const d = Math.abs(rev(a - b)); return d > 180 ? 360 - d : d; };
@@ -48,8 +48,15 @@ export function renderClock(model) {
   {
     const asc = model.ascendant.lon;
     const [x1, y1] = P(asc, 98), [x2, y2] = P(asc, 298), [lx, ly] = P(asc, 314);
-    s += `<line x1="${f2(x1)}" y1="${f2(y1)}" x2="${f2(x2)}" y2="${f2(y2)}" stroke="var(--turmeric)" stroke-width="2"/>`;
+    if (model.bhavas?.position !== 'start') {
+      s += `<line x1="${f2(x1)}" y1="${f2(y1)}" x2="${f2(x2)}" y2="${f2(y2)}" stroke="var(--turmeric)" stroke-width="2"/>`;
+    }
     s += `<text x="${f2(lx)}" y="${f2(ly)}" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="700" fill="var(--turmeric)">Lagna</text>`;
+  }
+  if (model.bhavas) {
+    model.bhavas.boundaries.forEach((lon, i) => {
+      s += bhavaMarker(model, i + 1, lon, P(lon, 98), P(lon, 298), P(lon, 303));
+    });
   }
   const placed = [];
   const tiers = [178, 146, 114];

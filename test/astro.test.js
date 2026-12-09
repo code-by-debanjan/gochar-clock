@@ -44,9 +44,35 @@ test('Ketu is always opposite Rahu', () => {
 test('ayanamsa systems differ by their J2000 offsets', () => {
   const lahiri = createSky({ ayanamsa: 'lahiri' }), raman = createSky({ ayanamsa: 'raman' });
   const diff = lahiri.ayanamsa(JAN_2024) - raman.ayanamsa(JAN_2024);
-  near(diff, AYANAMSAS[0].j2000 - AYANAMSAS[1].j2000, 1e-9, 'offset');
+  near(diff, AYANAMSAS.find((a) => a.id === 'lahiri').j2000 - AYANAMSAS.find((a) => a.id === 'raman').j2000, 1e-9, 'offset');
   near(createSky({ ayanamsa: 23 }).ayanamsa(2451545), 23, 1e-9, 'custom value');
   assert.throws(() => createSky({ ayanamsa: 'nope' }));
+});
+
+test('True Lahiri follows Spica against independent geometric references from 1800 to 2100', () => {
+  // Swiss Ephemeris 2.10.03: SIDM_TRUE_CITRA, FLG_MOSEPH | FLG_NONUT | FLG_TRUEPOS.
+  const sky = createSky({ ayanamsa: 'true-lahiri' });
+  for (const [day, expected] of [
+    [2378496.5, 21.051247072101376],
+    [2415020.5, 22.445988162077157],
+    [2451545.0, 23.841362787475447],
+    [2460310.5, 24.17632962280416],
+    [2461384.9625, 24.21739125446203],
+    [2488069.5, 25.23735208499278],
+  ]) {
+    near(sky.ayanamsa(day), expected, 0.05 / 3600, `True Lahiri at JD ${day}`);
+  }
+});
+
+test('True Lahiri changes planetary, Ascendant and Chalit positions consistently', () => {
+  const traditional = createSky(), truth = createSky({ ayanamsa: 'true-lahiri' });
+  const delta = traditional.ayanamsa(JAN_2024) - truth.ayanamsa(JAN_2024);
+  assert.ok(delta > 0.01 && delta < 0.03);
+  near(truth.sidereal('sun', JAN_2024) - traditional.sidereal('sun', JAN_2024), delta, 1e-9, 'Sun shift');
+  near(truth.ascendant(JAN_2024, 22.5726, 88.3639) - traditional.ascendant(JAN_2024, 22.5726, 88.3639), delta, 1e-9, 'Ascendant shift');
+  const bhavas = (sky) => sky.bhavas(JAN_2024, 22.5726, 88.3639, 'placidus', 'start');
+  const before = bhavas(traditional), after = bhavas(truth);
+  after.boundaries.forEach((value, i) => near(value - before.boundaries[i], delta, 1e-9, `House ${i + 1} shift`));
 });
 
 test('outer planets appear only when asked for', () => {

@@ -7,6 +7,7 @@ import { describeLongitude } from './zodiac.js';
 import { panchangAt, panchangEnds } from './panchang.js';
 import { transitEvents } from './transits.js';
 import { GRAHAS, GRAHA_BY_KEY } from './names.js';
+import { bhavasAt } from './bhavas.js';
 
 /**
  * A configured view of the sky.
@@ -48,6 +49,7 @@ export function createSky({ ayanamsa = 'lahiri', outer = false } = {}) {
     speed,
     ascendant,
     positions,
+    bhavas: (jd, lat, lon, system, position) => bhavasAt(jd, lat, lon, ayan(jd), system, position),
     nextSignChange,
     panchang: (jd) => panchangAt(sidereal, jd),
     panchangEnds: (jd) => panchangEnds(sidereal, jd),

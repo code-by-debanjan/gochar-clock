@@ -29,6 +29,20 @@ Requires Node 20.19 or newer.
   they remain selected when switching to another style.
 - **Four chart styles.** These are Clock (the default), North Indian, South Indian and East Indian. The Clock shows only
   the Lagna chart, with Mesha at the top. In every style, the chosen rashi is house 1.
+- **Chalit Bhavas.** Enable Chalit Chart to overlay dashed house-start markers on every chart. Porphyry Houses
+  (Sripati) traditionally uses the Ascendant as the first bhava madhya; Placidus (KP) uses it as the first house start.
+  Either position can be selected independently for either system, and changing systems retains your position choice.
+  Start uses calculated divisions as boundaries; Middle uses them as bhava madhyas and bisects adjacent divisions.
+  Non-traditional pairings are labelled as modified conventions. Calculations use the selected moment, coordinates and
+  ayanamsa; choosing Placidus does not automatically select a KP ayanamsa or calculate KP sub-lords.
+  North Indian charts show red dashed B1–B12 rays from the chart centre for diamond regions or the inner corner of
+  triangular regions. Each calculated house start maps to its sign's outer edges, running counter-clockwise from
+  0° to 30°. Planet chips remain schematic and are not duplicated or reassigned to Chalit houses.
+  A gold dot marks the exact Lagna degree: it lies on B1 in Start mode. In Middle mode, a gold ray marks
+  Bhava 1 madhya at that same exact Lagna degree, between its B1/B2 boundaries. The La chip remains schematic.
+  On South and East Indian charts, each sign's left-to-right span represents 0°–30°
+  for boundary markers only. Chalit data is place-based and Ascendant-based, not Moon-relative.
+  Unavailable calculations show a warning and omit the markers rather than switching systems.
 - **Moment controls.** Step by ±1 hour, day, week, month or year. You can also pick any date, or fast-forward at up to
   a year per second.
 - **Chart scrolling.** Check Scroll under Moment to reveal a positive whole-number step and Days, Weeks, Months or
@@ -38,7 +52,11 @@ Requires Node 20.19 or newer.
   Yearly views take a calendar range and show positions on the first day, then every rashi, nakshatra and pada change,
   plus retrograde and direct stations.
 - **Panchang.** It shows tithi, nakshatra, yoga and karana, each with its end time.
-- **Ayanamsa list.** It offers Lahiri, B. V. Raman and Sri Yukteshwar, or a custom value.
+- **Ayanamsa list.** True Lahiri appears above Trad. Lahiri (Chitrapaksha), followed by B. V. Raman,
+  Sri Yukteshwar and a custom value. Traditional Lahiri remains the default and existing `ayan=lahiri` links
+  retain their values. True Lahiri (`ayan=true-lahiri`) anchors Spica (Chitra) at 180° sidereal longitude using
+  Hipparcos-2 proper motion and IAU 2006 precession. It uses the geometric, mean-ecliptic convention without
+  annual aberration or nutation; reference software using apparent positions can differ by arcseconds.
 - **City search.** It is powered by Open-Meteo, with device location or typed coordinates as fallbacks.
 - **Place time.** The clock, charts and event times use the selected place's time zone; the browser's current local time
   is shown separately. Coordinate-based time zones are estimated offline. Date and time entry uses the place's time zone;
@@ -71,5 +89,9 @@ console.log(grahas.map((g) => `${g.name} ${RASHIS[g.rashi].name} ${g.degree.toFi
 ## Accuracy
 
 Planet positions use Paul Schlyter's orbital elements with the main perturbations. They are typically within a few
-arcminutes, and within about 1° for Pluto between 1800 and 2100. Rahu and Ketu use the mean node, and houses are whole-sign.
+arcminutes, and within about 1° for Pluto between 1800 and 2100. Rahu and Ketu use the mean node. Base charts use
+whole-sign houses, with optional Sripati/Placidus Chalit boundary overlays using the engine's approximate sidereal
+time and obliquity. Placidus cusps are solved numerically; polar calculations are explicitly unavailable.
 This is fine for study and for transit timing to the hour. For muhurta-grade precision, check a professional ephemeris.
+True Lahiri's ayanamsa is checked against independent geometric references within 0.05 arcsecond at test dates
+between 1800 and 2100. This does not increase the precision of the underlying planet or house geometry models.

@@ -11,11 +11,12 @@ export function house1Signs(positions, state) {
   };
 }
 
-export function buildChartModels(positions, state, { ayanamsaName, ayanamsaDeg }) {
+export function buildChartModels(positions, state, { ayanamsaName, ayanamsaDeg, bhavas = null }) {
   const moon = positions.grahas.find((g) => g.key === 'moon');
   const h1 = house1Signs(positions, state);
   const asc = positions.ascendant;
-  const base = { grahas: positions.grahas, ascendant: asc, moonLon: moon.lon };
+  const base = { grahas: positions.grahas, ascendant: asc, moonLon: moon.lon,
+    bhavas: state.chalit === 'yes' && !bhavas?.error ? bhavas : null };
   const lagna = {
     ...base,
     house1: h1.lagna,
@@ -46,7 +47,20 @@ export function buildChartModels(positions, state, { ayanamsaName, ayanamsaDeg }
 }
 
 /** Caption under each chart heading. */
-export function chartCaptions(state, h1) {
+export function chartCaptions(state, h1, bhavas = null) {
+  let overlay = '';
+  if (state.chalit === 'yes') {
+    const position = state.chalitPosition === 'start' ? 'start' : 'middle';
+    const traditional = position === (state.chalitType === 'placidus' ? 'start' : 'middle');
+    const lagnaReference = position === 'middle'
+      ? 'The gold ray and dot mark the exact Lagna as Bhava 1 madhya (middle); B1 and B2 bound that house.'
+      : 'The gold dot marks the exact Lagna on B1: Bhava 1 starts there.';
+    const markers = state.chart === 'north'
+      ? `red dashed B1–B12 fan from the centre or inner corners to house starts. ${lagnaReference} Planet and La chips remain schematic. Chalit houses are Ascendant-based, not Moon-relative.`
+      : `dashed B1–B12 mark house starts for the selected moment and place, not Moon-relative houses.${state.chart === 'clock' ? '' : ' Within each sign, left to right represents 0°–30°; chip positions remain schematic.'}`;
+    overlay = bhavas?.error ? `Chalit markers unavailable: ${bhavas.error}`
+      : `Chalit overlay (${state.chalitType === 'placidus' ? 'Placidus' : 'Sripati'}, Asc at ${position}${traditional ? '' : '; modified convention'}): ${markers} Rashi placements are unchanged.`;
+  }
   return {
     lagna: state.lagna === 'now'
       ? `House 1 is the sign rising at your place now: ${RASHIS[h1.lagna].name}.`
@@ -54,5 +68,6 @@ export function chartCaptions(state, h1) {
     moon: state.moon === 'transit'
       ? `House 1 is the sign the Moon is passing through: ${RASHIS[h1.moon].name}.`
       : `House 1 is ${RASHIS[h1.moon].name}, the Janma rashi you chose.`,
+    chalit: overlay,
   };
 }
