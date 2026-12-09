@@ -3,6 +3,7 @@
   --radius-s: 0; --radius-m: 0;
   --control-active-shadow: 0 0 0 #111;
   --primary-bg: #FF6FA5; --on-accent: #111111;
+  --settings-ornament: repeating-linear-gradient(135deg, transparent 0 12px, var(--turmeric-soft) 12px 18px);
 }
 :root[data-style="neubrutalism"][data-theme="day"] {
   --bg: #FFE98A; --surface: #FFFFFF; --ink: #111111; --muted: #2B2B2B; --line: #111111;

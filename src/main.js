@@ -29,6 +29,13 @@ applyStyle(state.style);
 onSystemThemeChange(() => applyTheme(state.theme));
 function layout() {
   const { layout: l, changed } = applyLayout(state.display);
+  const chart = $('g-chart'), ayan = $('g-ayan');
+  if ((l === 'desktop' && chart.nextElementSibling === ayan) ||
+      (l !== 'desktop' && ayan.nextElementSibling === chart)) {
+    const focused = ayan.contains(document.activeElement) ? document.activeElement : null;
+    settings.insertBefore(ayan, l === 'desktop' ? chart : chart.nextElementSibling);
+    if (focused) focused.focus({ preventScroll: true });
+  }
   // On phones, keep only the Moment group open so the charts are one scroll away.
   if (changed) document.querySelectorAll('details.group').forEach((d) => {
     d.open = l !== 'mobile' || d.id === 'g-moment' || d.id === lastGroup; // keep the group in use open

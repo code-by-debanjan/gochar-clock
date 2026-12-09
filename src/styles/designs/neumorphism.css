@@ -12,6 +12,7 @@
   --control-hover-border: transparent;
   --control-active-shadow: inset 4px 4px 8px var(--neu-dark), inset -4px -4px 8px var(--neu-light);
   --primary-bg: var(--peacock); --primary-border: 0;
+  --settings-ornament: radial-gradient(ellipse at 80% 90%, var(--neu-dark) 0%, transparent 55%);
 }
 :root[data-style="neumorphism"][data-theme="night"] {
   --bg: #1B2040; --surface: #1B2040; --line: #2B3262; --ring-a: #20264C; --ring-b: #252C58; --disc: #1B2040;
@@ -20,6 +21,7 @@
 :root[data-style="neumorphism"] input,
 :root[data-style="neumorphism"] select { box-shadow: inset 4px 4px 8px var(--neu-dark), inset -4px -4px 8px var(--neu-light); }
 :root[data-style="neumorphism"] .group { padding: 0 20px; }
+:root[data-style="neumorphism"] .settings > .group { border: 2px solid var(--muted); }
 :root[data-style="neumorphism"] .panchang > div { padding: 14px 18px; }
 :root[data-style="neumorphism"] .table-wrap { box-shadow: inset 5px 5px 10px var(--neu-dark), inset -5px -5px 10px var(--neu-light); }
 :root[data-style="neumorphism"] .graha-log .table-wrap { box-shadow: none; }
