@@ -12,9 +12,9 @@ This document is for developers. It explains how Gochar Clock is put together, w
 | Styling | Plain CSS split by layer, CSS custom properties for themes | Day/Night and Mobile/Tablet/PC are attribute switches |
 | Rendering | SVG strings built by pure functions | Charts are testable in Node without a DOM |
 | Geocoding | Open-Meteo API | Free, no key, CORS-enabled |
+| Time zones | Open-Meteo for city search; offline coordinate lookup otherwise | Place-local time and calendar calculations |
 
-The source also runs unbundled. Any static server pointed at the project root serves `index.html` with native ES modules,
-which helps when debugging.
+Use Vite to serve the source: the UI imports npm packages for time-zone lookup and calendar arithmetic.
 
 ## Directory map
 
@@ -208,13 +208,17 @@ To add a chart style, write `renderX(model)` in `src/ui/charts/x.js` and registe
 | `table` | `default`, `weekly`, `monthly`, `yearly` |
 | `levels` | `pada`, `nakshatra`, `rashi` |
 | `stations` | `yes`, `no` |
-| `lat`, `lon`, `place` | numbers and a label; default is the capital of the device time zone's country |
+| `lat`, `lon`, `place`, `timeZone` | coordinates, label and IANA zone; default is the capital of the device time zone's country |
 
 Invalid values fall back to defaults, and default values are left out of the URL. The shown moment is not stored.
 
 Without `lat` and `lon`, the place is the capital of the country that the device's time zone belongs to, for example
 `Asia/Kolkata` → New Delhi or `Europe/Paris` → Paris. The lookup uses the bundled `src/ui/capitals.js`, so it makes no
 network request and needs no permission. Time zones that do not identify a country, such as `UTC`, fall back to New Delhi.
+City results provide their IANA zone. For manual coordinates, device location, default places and old links without a
+zone, an offline coordinate lookup estimates it and can be inaccurate, especially near boundaries. Place-local calendar
+operations account for daylight saving time. The browser time shown separately is the current time, even when the chart
+shows a chosen moment. Astronomy always uses the absolute instant and selected coordinates, not a shifted timestamp.
 
 ## Performance
 
@@ -246,7 +250,7 @@ npm test
 
 - The ephemeris is approximate: a few arcminutes for planets, about 2′ for the Moon, and about 1° for Pluto outside 1900 to 2100.
 - Rahu and Ketu are mean nodes only.
-- Times use the device time zone, not the selected city's.
+- Coordinate-based time zones are estimates and may be inaccurate, especially near boundaries.
 - Vara is the civil day, not counted from sunrise.
 - Houses are whole-sign.
 

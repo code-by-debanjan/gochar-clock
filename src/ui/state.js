@@ -2,6 +2,7 @@
 import { AYANAMSAS } from '../astro/index.js';
 import { STYLE_IDS } from './style.js';
 import { CAPITALS } from './capitals.js';
+import tzLookup from '@photostructure/tz-lookup';
 
 const RASHI_IDS = Array.from({ length: 12 }, (_, i) => String(i));
 
@@ -22,7 +23,15 @@ export const CHOICES = {
   scrollUnit: ['day', 'week', 'month', 'year'],
 };
 
-const toPlace = ([place, lat, lon]) => ({ lat, lon, place });
+export const timeZoneForCoordinates = (lat, lon) => tzLookup(lat, lon);
+const toPlace = ([place, lat, lon]) => ({ lat, lon, place, timeZone: timeZoneForCoordinates(lat, lon) });
+const validTimeZone = (timeZone) => {
+  if (!timeZone) return false;
+  try { new Intl.DateTimeFormat('en', { timeZone }); return true; } catch (error) {
+    if (error instanceof RangeError) return false;
+    throw error;
+  }
+};
 
 /** Used when the device's time zone does not identify a country. */
 export const DEFAULT_PLACE = toPlace(CAPITALS.IN);
@@ -53,7 +62,8 @@ function readParams(search, timeZone) {
   }
   const num = (k, lo, hi) => { const x = parseFloat(p.get(k)); return Number.isFinite(x) && x >= lo && x <= hi ? x : null; };
   const lat = num('lat', -66, 66), lon = num('lon', -180, 180);
-  if (lat != null && lon != null) Object.assign(out, { lat, lon, place: p.get('place') || '' });
+  if (lat != null && lon != null) Object.assign(out, { lat, lon, place: p.get('place') || '',
+    timeZone: validTimeZone(p.get('timeZone')) ? p.get('timeZone') : timeZoneForCoordinates(lat, lon) });
   else Object.assign(out, placeForTimeZone(timeZone));
   out.ayanval = num('ayanval', 15, 30) ?? DEFAULT_CUSTOM_AYANAMSA;
   const scrollStep = Number(p.get('scrollStep'));
@@ -61,7 +71,7 @@ function readParams(search, timeZone) {
   return out;
 }
 
-const PERSISTED = [...Object.keys(CHOICES), 'lat', 'lon', 'place', 'ayanval', 'scrollStep'];
+const PERSISTED = [...Object.keys(CHOICES), 'lat', 'lon', 'place', 'timeZone', 'ayanval', 'scrollStep'];
 
 export function createStore(search = typeof location !== 'undefined' ? location.search : '', timeZone = deviceTimeZone()) {
   const state = {
@@ -79,7 +89,7 @@ export function createStore(search = typeof location !== 'undefined' ? location.
         if (k === 'lat' || k === 'lon') p.set(k, v.toFixed(4));
         else if (k === 'ayanval') { if (state.ayan === 'custom') p.set(k, v); }
         else if (k === 'scrollStep') { if (v !== 1) p.set(k, v); }
-        else if (k === 'place') { if (v) p.set(k, v); }
+        else if (k === 'place' || k === 'timeZone') { if (v) p.set(k, v); }
         else if (v !== CHOICES[k][0]) p.set(k, v); // keep URLs short: omit defaults
       }
       const qs = p.toString();

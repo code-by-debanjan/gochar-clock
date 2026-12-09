@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createStore, DEFAULT_PLACE, placeForTimeZone } from '../src/ui/state.js';
+import { createStore, DEFAULT_PLACE, placeForTimeZone, timeZoneForCoordinates } from '../src/ui/state.js';
 import { CAPITALS } from '../src/ui/capitals.js';
 
 test('invalid URL values fall back to defaults', () => {
@@ -45,6 +45,17 @@ test('every country time zone known to the runtime resolves to a capital', () =>
 test('valid URL values are read', () => {
   const { state } = createStore('?chart=east&lagna=4&moon=11&ayan=raman&lat=22.57&lon=88.36&place=Kolkata');
   assert.deepEqual([state.chart, state.lagna, state.moon, state.ayan, state.lat, state.place], ['east', '4', '11', 'raman', 22.57, 'Kolkata']);
+});
+
+test('place time zone follows coordinates and survives shared URLs', () => {
+  assert.equal(timeZoneForCoordinates(40.7128, -74.006), 'America/New_York');
+  const oldLink = createStore('?lat=40.7128&lon=-74.006&place=New%20York', 'Asia/Kolkata').state;
+  assert.equal(oldLink.timeZone, 'America/New_York');
+  const shared = createStore('?lat=40.7128&lon=-74.006&timeZone=America%2FNew_York', 'Asia/Kolkata').state;
+  assert.equal(shared.timeZone, 'America/New_York');
+  const invalid = createStore('?lat=40.7128&lon=-74.006&timeZone=Mars%2FOlympus', 'Asia/Kolkata').state;
+  assert.equal(invalid.timeZone, 'America/New_York');
+  assert.equal(createStore('', 'America/Chicago').state.timeZone, 'America/New_York');
 });
 
 test('style defaults to minimal and accepts the known designs', () => {

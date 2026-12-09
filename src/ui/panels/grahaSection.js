@@ -8,7 +8,7 @@ const MODES = [['default', 'Default (this moment)'], ['weekly', 'Weekly'], ['mon
 
 export function mountGrahaSection(container, store, getSky) {
   const mode = selectEl({ id: 'tableMode', options: MODES, value: store.state.table,
-    onChange: (v) => store.set(v === 'default' ? { table: v } : { table: v, ...defaultRange(v, store.state.t) }) });
+    onChange: (v) => store.set(v === 'default' ? { table: v } : { table: v, ...defaultRange(v, store.state.t, store.state.timeZone) }) });
   const snapshot = h('div', { class: 'snapshot' });
   const rangeBox = h('div', { class: 'range' });
   const range = mountTransitRange(rangeBox, store, getSky);
@@ -22,11 +22,11 @@ export function mountGrahaSection(container, store, getSky) {
     snapshot.classList.toggle('hidden', !isDefault);
     rangeBox.classList.toggle('hidden', isDefault);
     if (!isDefault) {
-      if (!state.rangeStart) { store.set(defaultRange(state.table, state.t)); return; }
+      if (!state.rangeStart) { store.set(defaultRange(state.table, state.t, state.timeZone)); return; }
       range.compute(state);
     }
   }
-  const RANGE_KEYS = ['table', 'rangeStart', 'rangeEnd', 'levels', 'stations', 'ayan', 'ayanval', 'outer'];
+  const RANGE_KEYS = ['table', 'rangeStart', 'rangeEnd', 'levels', 'stations', 'ayan', 'ayanval', 'outer', 'timeZone'];
   store.subscribe((changed, state) => {
     if (RANGE_KEYS.some((k) => changed.has(k))) showMode(state);
   });

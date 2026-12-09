@@ -4,11 +4,11 @@ import { esc } from '../dom.js';
 import { fmtDeg, fmtWhen, fmtIn } from '../format.js';
 import { grahaCell } from './grahaChip.js';
 
-export function renderSnapshot(el, { positions, nextSign, house1, jd }) {
+export function renderSnapshot(el, { positions, nextSign, house1, jd, timeZone }) {
   const rows = positions.grahas.map((g) => {
     const nx = nextSign?.[g.key];
     const next = nx
-      ? `${RASHIS[nx.rashi].name}<span class="sub">${esc(fmtWhen(nx.jd, jd))}, ${esc(fmtIn(nx.jd, jd))}</span>`
+      ? `${RASHIS[nx.rashi].name}<span class="sub">${esc(fmtWhen(nx.jd, jd, timeZone))}, ${esc(fmtIn(nx.jd, jd))}</span>`
       : '<span class="sub">Not within the search window</span>';
     return `<tr>
       <td data-label="Graha">${grahaCell(g)}</td>

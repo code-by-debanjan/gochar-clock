@@ -18,6 +18,10 @@
   "engines": {
     "node": ">=20.19"
   },
+  "dependencies": {
+    "@js-temporal/polyfill": "^0.5.1",
+    "@photostructure/tz-lookup": "^11.8.0"
+  },
   "devDependencies": {
     "vite": "^7.0.0"
   }

@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fmtDeg, shiftTime, toDateInput, parseDateInput } from '../src/ui/format.js';
+import { fmtDeg, fmtClock, fmtZonedTime, shiftTime, toDateInput, toLocalInput, parseDateInput, parseLocalInput, weekday } from '../src/ui/format.js';
+import { defaultRange } from '../src/ui/panels/transitRange.js';
 
 test('degrees format as D°MM′ and roll over at 60′', () => {
   assert.equal(fmtDeg(12.5), '12°30′');
@@ -31,4 +32,28 @@ test('multi-unit scroll steps work in both directions', () => {
     assert.equal(toDateInput(shiftTime(start, unit, -6)), back);
     assert.equal(toDateInput(shiftTime(start, unit, 6)), forward);
   }
+});
+
+test('place time and weekday use the selected zone across a date boundary', () => {
+  const ms = Date.parse('2024-01-01T01:00:00Z');
+  assert.equal(toLocalInput(ms, 'America/Los_Angeles'), '2023-12-31T17:00');
+  assert.equal(toLocalInput(ms, 'Asia/Kolkata'), '2024-01-01T06:30');
+  assert.equal(weekday(ms, 'America/Los_Angeles'), 0);
+  assert.equal(weekday(ms, 'Asia/Kolkata'), 1);
+  assert.notEqual(fmtClock(ms, 'America/Los_Angeles'), fmtClock(ms, 'Asia/Kolkata'));
+  assert.match(fmtZonedTime(ms, 'Asia/Kolkata'), /GMT\+5:30.*Asia\/Kolkata/);
+  assert.deepEqual(defaultRange('weekly', ms, 'America/Los_Angeles'), { rangeStart: '2023-12-31', rangeEnd: '2024-01-06' });
+});
+
+test('wall times and calendar shifts respect daylight saving time', () => {
+  const zone = 'America/New_York';
+  const start = parseLocalInput('2024-03-09T12:00', zone);
+  assert.equal(new Date(start).toISOString(), '2024-03-09T17:00:00.000Z');
+  const next = shiftTime(start, 'day', 1, zone);
+  assert.equal(toLocalInput(next, zone), '2024-03-10T12:00');
+  assert.equal(next - start, 23 * 3600000);
+  assert.equal(new Date(parseDateInput('2024-03-10', zone)).toISOString(), '2024-03-10T05:00:00.000Z');
+  assert.ok(Number.isNaN(parseLocalInput('2024-03-10T02:30', zone)));
+  assert.ok(Number.isNaN(parseLocalInput('2024-11-03T01:30', zone)));
+  assert.ok(Number.isNaN(parseDateInput('2024-02-30', zone)));
 });
