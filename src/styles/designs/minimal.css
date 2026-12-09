@@ -6,3 +6,4 @@
   --control-hover-border: var(--ink);
 }
 :root[data-style="minimal"] .masthead { border-bottom: 1px solid var(--line); padding-bottom: 16px; }
+:root[data-style="minimal"] .settings > .group { border: 2px solid var(--muted); }

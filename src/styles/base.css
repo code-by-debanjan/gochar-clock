@@ -12,6 +12,7 @@ button, select, input {
   border: var(--control-border); box-shadow: var(--control-shadow);
   border-radius: var(--radius-s); padding: 6px 12px; min-height: 38px;
 }
+option { color: var(--ink); background: var(--surface); }
 button { cursor: pointer; transition: box-shadow .12s, transform .12s; }
 button:hover { border-color: var(--control-hover-border); }
 button:active { box-shadow: var(--control-active-shadow); }

@@ -2,6 +2,8 @@
 :root[data-style="glass"] {
   --radius-s: 12px; --radius-m: 20px;
   --card-blur: blur(18px) saturate(150%);
+  --settings-ornament: radial-gradient(circle at 76% 74%, rgba(255, 255, 255, .3) 0 20px, transparent 21px),
+    radial-gradient(circle at 92% 38%, rgba(255, 255, 255, .2) 0 12px, transparent 13px);
 }
 :root[data-style="glass"][data-theme="day"] {
   --page-bg: linear-gradient(135deg, #9FB8FF 0%, #C8A8FF 48%, #FFB8D2 100%);

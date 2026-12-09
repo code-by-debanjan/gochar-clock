@@ -13,6 +13,8 @@
   --control-hover-border: transparent;
   --control-active-shadow: inset 4px 4px 8px rgba(176, 120, 170, .35), inset -3px -3px 6px rgba(255, 255, 255, .9);
   --primary-bg: #FF8FB8; --primary-border: 0; --on-accent: #3B2A4A;
+  --settings-ornament: radial-gradient(ellipse at 82% 85%, var(--moon-soft) 0 26px, transparent 27px),
+    radial-gradient(circle at 54% 60%, var(--turmeric-soft) 0 12px, transparent 13px);
 }
 :root[data-style="claymorphism"][data-theme="night"] {
   --bg: #231B3D; --surface: #2E2450; --ink: #F5ECFF; --muted: #C9BBE6; --line: #433566;

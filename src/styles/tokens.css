@@ -16,6 +16,8 @@
   --control-bg: var(--surface); --control-border: 1px solid var(--line); --control-shadow: none;
   --control-hover-border: var(--turmeric); --control-active-shadow: none;
   --primary-bg: var(--peacock); --primary-border: 1px solid var(--peacock);
+  --settings-ornament: radial-gradient(circle at 75% 65%, var(--turmeric-soft) 0 3px, transparent 4px),
+    radial-gradient(circle at 75% 65%, transparent 0 24px, var(--line) 25px 26px, transparent 27px 43px, var(--line) 44px 45px, transparent 46px 59px, var(--line) 60px 61px, transparent 62px);
 }
 :root[data-theme="night"] {
   --bg: #10142B; --surface: #171C3A; --ink: #ECE9FB; --muted: #A6A9CC; --line: #2F3566;

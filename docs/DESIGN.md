@@ -59,8 +59,8 @@ or forced in Appearance → Display.
 **PC**
 ```
 ┌ masthead ──────────────────────────────────────────────┐
-│ [ Moment (2 cols)                 ] [ Place          ] │
-│ [ Chart          ] [ Ayanamsa     ] [ Appearance     ] │
+│ [ Moment         ] [ Place        ] [ Ayanamsa       ] │
+│ [ Chart          ] [ Appearance   ]                    │
 │ ● Live                                                 │
 │ [ Lagna chart              ] [ Moon chart            ] │
 │ [ Vara ][ Tithi ][ Nakshatra ][ Yoga ][ Karana ]       │
@@ -69,7 +69,10 @@ or forced in Appearance → Display.
 └────────────────────────────────────────────────────────┘
 ```
 
-**Tablet**: settings in two columns, with Moment full width. The charts stay side by side, and the panchang uses three columns.
+**Tablet**: settings use equal-sized cards in two columns. PC uses three columns. Open cards
+share a height and use a style-specific decorative pattern in unused space. The charts stay side by side, and the
+panchang uses three columns.
+Minimal and Neumorphism settings cards use stronger borders in both themes for clearer separation.
 
 **Mobile**
 ```
@@ -109,7 +112,7 @@ Shared conventions:
 | Component | Behaviour |
 |---|---|
 | Settings group | `<details>` card; the summary is the group name |
-| Step buttons | Two rows of five, back and forward, mirrored around the present |
+| Step buttons | Back and forward groups, mirrored around the present; wrap on narrow PC and tablet layouts |
 | Status line | Peacock dot when live; turmeric when showing another moment or fast-forwarding |
 | Panchang card | Limb name, value, then "until …" |
 | Graha chip | 26 px circle in the graha colour with its two-letter abbreviation |
