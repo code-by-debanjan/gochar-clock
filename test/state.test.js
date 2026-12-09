@@ -116,9 +116,9 @@ test('Chalit position is independently shareable while old links keep traditiona
   }
 });
 
-test('True Lahiri links are accepted without changing the existing default or legacy Lahiri links', () => {
+test('Lahiri is the default, including links using the removed True Lahiri option', () => {
   assert.equal(createStore('').state.ayan, 'lahiri');
   assert.equal(createStore('?ayan=lahiri').state.ayan, 'lahiri');
-  assert.equal(createStore('?ayan=true-lahiri').state.ayan, 'true-lahiri');
+  assert.equal(createStore('?ayan=true-lahiri').state.ayan, 'lahiri');
   assert.equal(createStore('?ayan=invalid').state.ayan, 'lahiri');
 });

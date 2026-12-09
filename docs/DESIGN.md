@@ -106,21 +106,29 @@ Shared conventions:
 - Grahas appear as colour chips with their degree.
 - Retrograde is marked with a kumkum-red **R** in square charts and a dashed kumkum ring on the clock.
 - The ascendant always appears as a turmeric "La" chip, even when house 1 is a chosen rashi.
+- North, South and East Indian chips use fractional degrees within their rashi, not fixed centre slots.
+  North regions and South/East corners use degree rays. South/East rays originate at the central panel corners.
+  South/East side boxes use top-to-bottom degree rows; top/bottom boxes use left-to-right degree columns.
+  Close/same-degree chips stack along their own degree lines, preserving longitude. Packing avoids rashi and
+  Bhava labels and other chips; unusually dense conjunctions compact uniformly. The clock layout is unchanged.
 - The Moon's current nakshatra is tinted on the clock.
-- Ayanamsa lists True Lahiri above Trad. Lahiri (Chitrapaksha), without changing the traditional default.
-  Selecting True Lahiri reveals a note explaining the Spica anchor and geometric mean-ecliptic convention.
+- Ayanamsa defaults to Lahiri (Chitrapaksha), followed by B. V. Raman, Sri Yukteshwar and a custom value.
 - Chalit Bhavas is off by default. Enabling it activates the house-system and Ascendant-position lists.
   Both positions are selectable for either system and the choice survives system changes. New/legacy links without a
   position use traditional defaults (Sripati: middle; Placidus/KP: start). Non-traditional pairings are labelled as
   modified conventions. This overlay uses the selected ayanamsa, not an implicit KP ayanamsa.
-- Dashed B1–B12 markers indicate Chalit houses. The clock plots their exact sidereal longitudes.
+- Red dashed B1–B12 markers and red labels indicate Chalit houses in every style, including the clock.
+  The clock plots their exact sidereal longitudes.
   North Indian charts use kumkum-red dashed rays, from the chart centre for diamonds or the inner junction for
   triangles, to each boundary's position in its actual sign. The sign's outer edges run counter-clockwise from
   0° to 30°; there is no inset border or second fixed grid. Calculated house starts are available on B-label
-  tooltips. A gold dot identifies the exact Lagna longitude, distinct from the schematic La chip.
+  tooltips. A gold dot identifies the exact Lagna longitude; the La chip sits on the same degree ray.
   In Start mode it coincides with B1; in Middle mode a solid gold ray identifies Bhava 1 madhya, while
-  B1 and B2 remain that house's boundaries. South and East charts retain the 0°–30° left-to-right
-  slices within sign polygons. Chips retain their Rashi placement, without duplication. Both charts use the same
+  B1 and B2 remain that house's boundaries. South/East top/bottom boxes use 0°–30° left-to-right slices.
+  Side boxes use horizontal lines, mapping degrees top-to-bottom; corner regions fan from the adjacent
+  central panel corner to the outer edges. South corner fans span two edges, reaching the outer corner at 15°;
+  East triangles span one edge. Grahas and boundaries share these mappings.
+  Chips retain their Rashi placement, without duplication. Both charts use the same
   geographic Ascendant-based Chalit data, regardless of the chosen Lagna or Moon house-1 sign. The legend explains this.
 - If houses cannot be calculated, omit Chalit markers and show an explicit warning; never silently change systems.
 
@@ -132,7 +140,7 @@ Shared conventions:
 | Step buttons | Back and forward groups, mirrored around the present; wrap on narrow PC and tablet layouts |
 | Status line | Peacock dot when live; turmeric when showing another moment or fast-forwarding |
 | Panchang card | Limb name, value, then "until …" |
-| Graha chip | 26 px circle in the graha colour with its two-letter abbreviation |
+| Graha chip | Clock circle; square-chart pill with abbreviation, degree and retrograde marker, positioned by degree |
 | Change log | One `<details>` per graha. The summary gives the count and the start-to-end path. Rashi changes are tinted. Logs over 60 rows start collapsed. |
 
 ## Motion
