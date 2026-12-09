@@ -108,6 +108,9 @@ Shared conventions:
 - Grahas appear as colour chips with their degree.
 - Retrograde is marked with a kumkum-red **R** in square charts and a dashed kumkum ring on the clock.
 - The ascendant always appears as a turmeric "La" chip, even when house 1 is a chosen rashi.
+- North, South and East charts always mark the exact Lagna degree with a gold endpoint dot.
+  A solid gold line follows the La chip's degree line when Chalit is off, unavailable, or set to Middle.
+  In Start mode the blue B1 line identifies Lagna instead of a duplicate gold line. The clock is unchanged.
 - North, South and East Indian chips use fractional degrees within their rashi, not fixed centre slots.
   North regions and South/East corners use degree rays. South/East rays originate at the central panel corners.
   South/East side boxes use top-to-bottom degree rows; top/bottom boxes use left-to-right degree columns.
