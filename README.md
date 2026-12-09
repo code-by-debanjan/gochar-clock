@@ -40,6 +40,9 @@ Requires Node 20.19 or newer.
 - **Panchang.** It shows tithi, nakshatra, yoga and karana, each with its end time.
 - **Ayanamsa list.** It offers Lahiri, B. V. Raman and Sri Yukteshwar, or a custom value.
 - **City search.** It is powered by Open-Meteo, with device location or typed coordinates as fallbacks.
+- **Place time.** The clock, charts and event times use the selected place's time zone; the browser's current local time
+  is shown separately. Coordinate-based time zones are estimated offline. Date and time entry uses the place's time zone;
+  ambiguous or nonexistent daylight-saving times must be changed before they can be selected.
 - **Default place.** The clock opens at the capital of your country, worked out offline from the device's time zone.
   If the time zone does not identify a country, it opens at New Delhi.
 - **Outer planets.** Uranus, Neptune and Pluto can be turned on, and are off by default.

@@ -11,6 +11,8 @@
 .status { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 15px; margin-bottom: 12px; }
 .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--peacock); }
 .dot.off { background: var(--turmeric); }
+.times { margin-bottom: 16px; }
+.times p { margin: 2px 0; }
 
 .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-bottom: 32px; }
 .charts.single-chart { grid-template-columns: minmax(0, 640px); justify-content: center; }

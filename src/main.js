@@ -90,21 +90,26 @@ function render(now) {
   $('lagnaCaption').textContent = captions.lagna;
   $('moonCaption').textContent = captions.moon;
 
-  renderPanchang($('panchang'), { panchang: sky.panchang(jd), ends: upcoming.ends, ms: state.t, jd });
-  grahas.renderSnapshot({ positions, nextSign: upcoming.nextSign, house1: models.house1, jd });
+  renderPanchang($('panchang'), { panchang: sky.panchang(jd), ends: upcoming.ends, ms: state.t, jd, timeZone: state.timeZone });
+  grahas.renderSnapshot({ positions, nextSign: upcoming.nextSign, house1: models.house1, jd, timeZone: state.timeZone });
   ayanamsa.showValue(sky.ayanamsaName, ayanDeg);
-  status.sync(state);
   moment.sync(state);
 }
 
 // ---- clock loop ----
-let lastReal = performance.now(), lastSecond = -1;
+let lastReal = performance.now(), lastSecond = -1, lastBrowserSecond = -1;
 function frame(now) {
   const dt = (now - lastReal) / 1000;
   lastReal = now;
-  if (state.live) state.t = Date.now();
+  const browserNow = Date.now();
+  if (state.live) state.t = browserNow;
   else if (state.speed) { state.t += dt * state.speed * 1000; dirty = true; }
   const sec = Math.floor(state.t / 1000);
+  const browserSecond = Math.floor(browserNow / 1000);
+  if (dirty || sec !== lastSecond || browserSecond !== lastBrowserSecond) {
+    status.sync(state, browserNow);
+    lastBrowserSecond = browserSecond;
+  }
   if (dirty || sec !== lastSecond) { lastSecond = sec; dirty = false; render(now); }
   requestAnimationFrame(frame);
 }

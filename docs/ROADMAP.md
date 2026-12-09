@@ -11,8 +11,6 @@
 
 ## Next (0.5): correctness
 
-- **Time zone of the selected city.** Show times in the place's zone rather than the device's. Open-Meteo already
-  returns the zone, and `Intl.DateTimeFormat` can format in it.
 - **Sunrise-based vara and panchang.** Compute local sunrise, start the vara at sunrise, and list the limbs that
   prevail at sunrise.
 - **True node option** for Rahu and Ketu, alongside the mean node.

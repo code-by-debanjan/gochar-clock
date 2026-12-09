@@ -23,8 +23,8 @@ export function buildChartModels(positions, state, { ayanamsaName, ayanamsaDeg }
     ref: 90,
     label: `Lagna chart, house 1 in ${RASHIS[h1.lagna].name}`,
     info: [
-      { text: fmtClock(state.t), size: 28, weight: 500 },
-      { text: fmtDateLong(state.t), size: 13, fill: 'var(--muted)' },
+      { text: fmtClock(state.t, state.timeZone), size: 28, weight: 500 },
+      { text: fmtDateLong(state.t, state.timeZone), size: 13, fill: 'var(--muted)' },
       { text: `Lagna ${RASHIS[asc.rashi].name} ${fmtDeg(asc.degree)}`, size: 13, weight: 700, fill: 'var(--turmeric)' },
       { text: `${ayanamsaName} ${fmtDeg(ayanamsaDeg)}`, size: 11, fill: 'var(--muted)' },
     ],

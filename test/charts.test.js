@@ -37,6 +37,14 @@ test('clock keeps Mesha at the top even with a legacy orientation setting', () =
   assert.equal(models({ lagna: '4' }).lagna.ref, 90);
 });
 
+test('clock model shows the selected place time for the astronomical instant', () => {
+  const newYork = models({ timeZone: 'America/New_York' }).lagna;
+  const kolkata = models({ timeZone: 'Asia/Kolkata' }).lagna;
+  assert.notEqual(newYork.info[0].text, kolkata.info[0].text);
+  assert.notEqual(newYork.info[1].text, kolkata.info[1].text);
+  assert.equal(newYork.ascendant.lon, kolkata.ascendant.lon);
+});
+
 test('South and East charts omit visible house numbers but retain house information', () => {
   for (const style of ['south', 'east']) {
     for (const model of [models().lagna, models().moon]) {
