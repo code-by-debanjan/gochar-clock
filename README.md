@@ -35,6 +35,9 @@ Requires Node 20.19 or newer.
   0°–30° position within its rashi, using the same scale as Chalit markers. Close or identical positions stack
   along their degree line without changing longitude. Very dense conjunctions use smaller badges to prevent overlap;
   tooltips retain full degree/minute positions. This applies with or without Chalit. The clock is unchanged.
+- **Exact Lagna marker.** North, South and East charts show a solid gold line and endpoint dot at the exact
+  Lagna degree with Chalit off or Ascendant at Middle. In Start mode the blue B1 line identifies Lagna instead,
+  retaining the gold endpoint dot. This applies to both Lagna and Moon charts; the clock is unchanged.
 - **Chalit Bhavas.** Enable Chalit Chart to overlay red dashed house-start markers and red B1–B12 labels
   on every chart, including the clock. In Start mode only the B1 line is deep blue to identify the exact
   Lagna; the other lines and all B-labels stay red. Porphyry Houses

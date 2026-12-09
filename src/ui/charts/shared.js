@@ -1,7 +1,7 @@
 // Helpers shared by the square charts (North, South, East) and the clock.
 import { RASHIS } from '../../astro/index.js';
 import { esc } from '../dom.js';
-import { fmtDeg } from '../format.js';
+import { fmtDeg, fmtLongitudeDms } from '../format.js';
 import { GRAHA_COLORS, ASC_COLOR } from './palette.js';
 
 export const f2 = (n) => n.toFixed(2);
@@ -45,6 +45,18 @@ export function degreeSegment(poly, degree, inner = null, horizontal = false) {
     }
   });
   return [[x, Math.min(...ys)], [x, Math.max(...ys)]];
+}
+
+export function lagnaReference(model, poly, inner = null, horizontal = false) {
+  const lon = model.ascendant.lon;
+  const [[x1, y1], [x2, y2]] = degreeSegment(poly, lon % 30, inner, horizontal);
+  const position = model.bhavas?.position || 'rashi';
+  const meaning = position === 'middle' ? ': Bhava 1 madhya (middle), not its start'
+    : position === 'start' ? ': Bhava 1 starts here (B1)' : '';
+  const title = `Exact Lagna ${fmtLongitudeDms(lon)}${meaning}. The La chip follows this degree line.`;
+  return `<g class="lagna-reference" data-longitude="${lon}" data-position="${position}"><title>${esc(title)}</title>`
+    + (position !== 'start' ? `<line x1="${f2(x1)}" y1="${f2(y1)}" x2="${f2(x2)}" y2="${f2(y2)}" stroke="var(--turmeric)" stroke-width="2"/>` : '')
+    + `<circle cx="${f2(x2)}" cy="${f2(y2)}" r="3.5" fill="var(--turmeric)" stroke="var(--surface)" stroke-width="1"/></g>`;
 }
 
 function boundaryLabel(a, b, inner, horizontal = false) {

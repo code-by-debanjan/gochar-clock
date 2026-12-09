@@ -1,8 +1,6 @@
 // North Indian chart: houses are fixed (house 1 is the top diamond); signs rotate into them.
 import { RASHIS } from '../../astro/index.js';
-import { esc } from '../dom.js';
-import { fmtLongitudeDms } from '../format.js';
-import { svgOpen, pathFrom, centroid, lerp, f2, renderDegreeItems, textBlock, bhavasInSign, degreeSegment } from './shared.js';
+import { svgOpen, pathFrom, centroid, lerp, f2, renderDegreeItems, textBlock, bhavasInSign, lagnaReference } from './shared.js';
 
 const S = 400;
 const A = [0, 0], B = [S, 0], C = [S, S], D = [0, S];
@@ -18,20 +16,10 @@ export const NORTH_HOUSES = [
 /** Sign shown in house h (1..12) when house1 is the first house. */
 export const signInHouse = (h, house1) => (house1 + h - 1) % 12;
 
-function lagnaReference(model, poly, inner) {
-  const lon = model.ascendant.lon;
-  const [, [x, y]] = degreeSegment(poly, lon % 30, inner);
-  const middle = model.bhavas.position === 'middle';
-  const title = `Exact Lagna ${fmtLongitudeDms(lon)}: Bhava 1 ${middle ? 'madhya (middle), not its start' : 'starts here (B1)'}. The La chip follows this degree line.`;
-  return `<g class="north-lagna-reference" data-longitude="${lon}" data-position="${middle ? 'middle' : 'start'}"><title>${esc(title)}</title>`
-    + (middle ? `<line x1="${f2(inner[0])}" y1="${f2(inner[1])}" x2="${f2(x)}" y2="${f2(y)}" stroke="var(--turmeric)" stroke-width="2"/>` : '')
-    + `<circle cx="${f2(x)}" cy="${f2(y)}" r="3.5" fill="var(--turmeric)" stroke="var(--surface)" stroke-width="1"/></g>`;
-}
-
 export function renderNorth(model) {
   const infoH = model.info.reduce((a, l) => a + (l.size || 13) * 1.32, 0);
   let s = svgOpen(`-22 -22 ${S + 44} ${S + 44 + infoH}`, model.label);
-  let overlays = '', content = '';
+  let overlays = '', reference = '', content = '';
   const regions = [], reserved = [];
   s += `<rect x="0" y="0" width="${S}" height="${S}" fill="var(--surface)" stroke="var(--line)" stroke-width="1.5"/>`;
   NORTH_HOUSES.forEach((poly, i) => {
@@ -43,7 +31,7 @@ export function renderNorth(model) {
     s += `<path d="${pathFrom(poly)}" fill="${fill}" stroke="var(--line)" stroke-width="1.2"><title>House ${house}: ${RASHIS[sign].name}</title></path>`;
     regions.push({ sign, poly, inner });
     overlays += bhavasInSign(model, sign, poly, inner);
-    if (model.bhavas && sign === model.ascendant.rashi) overlays += lagnaReference(model, poly, inner);
+    if (sign === model.ascendant.rashi) reference = lagnaReference(model, poly, inner);
     const wide = diamond || Math.abs(c[1] - inner[1]) > Math.abs(c[0] - inner[0]);
     let [nx, ny] = lerp(inner, c, diamond ? 0.3 : 0.36);
     let anchor = 'middle';
@@ -59,7 +47,7 @@ export function renderNorth(model) {
     const width = (RASHIS[sign].name.length + 3) * 5 + 4;
     reserved.push({ x: nx + (anchor === 'start' ? width / 2 : anchor === 'end' ? -width / 2 : 0), y: ny, width, height: 13 });
   });
-  s += (overlays ? `<g class="north-chalit-overlay">${overlays}</g>` : '') + content
+  s += (overlays ? `<g class="north-chalit-overlay">${overlays}</g>` : '') + reference + content
     + renderDegreeItems(model, regions, reserved) + textBlock(model.info, S / 2, S + 14 + infoH / 2, S);
   return s + '</svg>';
 }

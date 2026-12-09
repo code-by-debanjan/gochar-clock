@@ -1,6 +1,6 @@
 // South Indian chart: signs are fixed in a 4x4 grid (Meena top-left, Mesha next); house 1 is marked.
 import { RASHIS, houseOf } from '../../astro/index.js';
-import { svgOpen, renderDegreeItems, textBlock, bhavasInSign } from './shared.js';
+import { svgOpen, renderDegreeItems, textBlock, bhavasInSign, lagnaReference } from './shared.js';
 
 const CELL = 100;
 /** [column, row] of each sign, Mesha (0) to Meena (11). */
@@ -8,7 +8,7 @@ export const SOUTH_CELLS = [[1, 0], [2, 0], [3, 0], [3, 1], [3, 2], [3, 3], [2, 
 
 export function renderSouth(model) {
   let s = svgOpen('-22 -22 444 444', model.label);
-  let overlays = '', content = '';
+  let overlays = '', reference = '', content = '';
   const regions = [], reserved = [];
   SOUTH_CELLS.forEach(([col, row], sign) => {
     const x = col * CELL, y = row * CELL;
@@ -21,6 +21,7 @@ export function renderSouth(model) {
     const horizontal = !corner && (col === 0 || col === 3);
     regions.push({ sign, poly, inner, horizontal });
     overlays += bhavasInSign(model, sign, poly, inner, horizontal);
+    if (sign === model.ascendant.rashi) reference = lagnaReference(model, poly, inner, horizontal);
     if (house === 1) content += `<line x1="${x}" y1="${y + 24}" x2="${x + 24}" y2="${y}" stroke="var(--turmeric)" stroke-width="2"/>`;
     content += `<text x="${x + (house === 1 ? 20 : 6)}" y="${y + 14}" font-size="10" fill="var(--muted)">${RASHIS[sign].name}</text>`;
     const width = RASHIS[sign].name.length * 6 + 4;
@@ -29,6 +30,6 @@ export function renderSouth(model) {
   s += overlays + content;
   s += `<rect x="${CELL}" y="${CELL}" width="${2 * CELL}" height="${2 * CELL}" fill="var(--disc)" stroke="var(--line)" stroke-width="1.2"/>`;
   s += textBlock(model.info, 2 * CELL, 2 * CELL, 2 * CELL - 44);
-  s += renderDegreeItems(model, regions, reserved);
+  s += reference + renderDegreeItems(model, regions, reserved);
   return s + '</svg>';
 }

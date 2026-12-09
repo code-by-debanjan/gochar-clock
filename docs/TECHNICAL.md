@@ -216,6 +216,9 @@ All renderers take the same model, built in `charts/models.js`:
 | East Indian | Sign regions (Mesha top-middle, counter-clockwise) | House 1 marker | House 1 region is tinted |
 
 Each chart shows the ascendant as a "La" chip, so the true Lagna stays visible even when house 1 is a chosen rashi.
+The square renderers share `lagnaReference`, which uses `degreeSegment` at the actual Ascendant longitude.
+It draws a gold line and endpoint dot without Chalit (including unavailable calculations) and in Middle mode.
+Start mode retains the dot but relies on the existing blue B1 line. The clock does not use this helper.
 
 Chalit boundaries are optional and do not reassign or duplicate planet chips. The clock uses angular longitude.
 The shared `bhavaMarker` uses `--lagna-line` for B1 only when `bhavas.position` is `start`, across every

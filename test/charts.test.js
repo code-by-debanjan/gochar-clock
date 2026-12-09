@@ -316,7 +316,7 @@ test('North Chalit rays follow sign degrees from the centre or inner corner, inc
       ...models().lagna, house1,
       bhavas: { system: 'placidus', boundaries: anchors.map((_, i) => signInHouse(i + 1, house1) * 30 + degree) },
     };
-    const lines = [...renderChart('north', model).matchAll(/<line x1="([^"]+)" y1="([^"]+)" x2="([^"]+)" y2="([^"]+)"/g)];
+    const lines = [...renderChart('north', model).matchAll(/<g class="chalit-boundary"[^>]*><title>[^<]*<\/title><line x1="([^"]+)" y1="([^"]+)" x2="([^"]+)" y2="([^"]+)"/g)];
     assert.equal(lines.length, 12);
     lines.forEach(([, x1, y1, x2, y2], i) => {
       assert.deepEqual([Number(x1), Number(y1)], anchors[i]);
@@ -329,17 +329,17 @@ test('North Chalit rays follow sign degrees from the centre or inner corner, inc
   }
 });
 
-test('North exact Lagna reference marks Bhava 1 madhya in Middle and coincides with B1 in Start', () => {
-  for (const system of ['sripati', 'placidus']) {
+test('square chart Lagna references mark madhya in Middle and coincide with B1 in Start', () => {
+  for (const style of ['north', 'south', 'east']) for (const system of ['sripati', 'placidus']) {
     let startPoint;
     for (const position of ['start', 'middle']) {
       const bhavas = sky.bhavas(jd, 23.1765, 75.7885, system, position);
-      const state = { ...baseState, chart: 'north', chalit: 'yes', chalitType: system, chalitPosition: position, lagna: '4', moon: '11' };
+      const state = { ...baseState, chart: style, chalit: 'yes', chalitType: system, chalitPosition: position, lagna: '4', moon: '11' };
       const m = buildChartModels(positions, state, { ayanamsaName: 'Lahiri', ayanamsaDeg: 24, bhavas });
       assert.ok(Math.abs(bhavas.houses[0].cusp - positions.ascendant.lon) < 1e-9);
       for (const [chart, model] of Object.entries({ lagna: m.lagna, moon: m.moon })) {
-        const svg = renderChart('north', model);
-        const reference = svg.match(/<g class="north-lagna-reference" data-longitude="([^"]+)" data-position="([^"]+)">([\s\S]*?)<\/g>/);
+        const svg = renderChart(style, model);
+        const reference = svg.match(/<g class="lagna-reference" data-longitude="([^"]+)" data-position="([^"]+)">([\s\S]*?)<\/g>/);
         assert.ok(reference);
         assert.equal(Number(reference[1]), positions.ascendant.lon);
         assert.equal(reference[2], position);
@@ -355,10 +355,41 @@ test('North exact Lagna reference marks Bhava 1 madhya in Middle and coincides w
           assert.match(reference[3], /madhya \(middle\), not its start/);
           assert.match(reference[3], /<line[^>]*stroke="var\(--turmeric\)"/);
         }
-        assert.doesNotMatch(renderChart('north', { ...model, bhavas: null }), /north-lagna-reference/);
+        const withoutChalit = renderChart(style, { ...model, bhavas: null });
+        assert.match(withoutChalit, /class="lagna-reference"[^>]*data-position="rashi"[\s\S]*?<line[^>]*stroke="var\(--turmeric\)"/);
+        assert.doesNotMatch(renderChart('clock', model), /class="lagna-reference"/);
       }
       const legend = chartCaptions(state, m.house1, bhavas).chalit;
       assert.match(legend, position === 'middle' ? /exact Lagna as Bhava 1 madhya/ : /exact Lagna on B1/);
+    }
+  }
+});
+
+test('square charts retain the exact Lagna line in every sign without Chalit or with Middle Chalit', () => {
+  for (const base of [models({ lagna: '4' }).lagna, models({ moon: '11' }).moon]) {
+    for (let sign = 0; sign < 12; sign++) for (const degree of [0, 9.25, 15, 29.99]) {
+      const lon = sign * 30 + degree;
+      const model = { ...base, ascendant: { rashi: sign, degree, lon } };
+      for (const style of ['north', 'south', 'east']) {
+        let normalLine;
+        for (const bhavas of [null, { system: 'placidus', position: 'middle', boundaries: [] }]) {
+          const svg = renderChart(style, { ...model, bhavas });
+          const references = [...svg.matchAll(/<g class="lagna-reference" data-longitude="([^"]+)"[^>]*>([\s\S]*?)<\/g>/g)];
+          assert.equal(references.length, 1, style);
+          const [, longitude, reference] = references[0];
+          assert.equal(+longitude, lon);
+          const line = reference.match(/<line x1="([^"]+)" y1="([^"]+)" x2="([^"]+)" y2="([^"]+)" stroke="var\(--turmeric\)"/).slice(1).map(Number);
+          const [x1, y1, x2, y2] = line;
+          assert.ok(Math.hypot(x2 - x1, y2 - y1) > 0, `${style} ${sign} ${degree}`);
+          const dot = reference.match(/<circle cx="([^"]+)" cy="([^"]+)"/).slice(1).map(Number);
+          assert.deepEqual(dot, [x2, y2]);
+          const lagna = plottedItems(svg).find((item) => item.key === 'ascendant');
+          const distance = Math.abs((lagna.x - x1) * (y2 - y1) - (lagna.y - y1) * (x2 - x1)) / Math.hypot(x2 - x1, y2 - y1);
+          assert.ok(distance < 0.02, `${style} Lagna degree alignment: ${distance}`);
+          if (bhavas) assert.deepEqual(line, normalLine);
+          else normalLine = line;
+        }
+      }
     }
   }
 });
