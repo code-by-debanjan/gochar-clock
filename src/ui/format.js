@@ -1,5 +1,6 @@
 // Display formatting uses the device's locale and the selected time zone.
-import { msFromJd } from '../astro/index.js';
+import { msFromJd, RASHIS } from '../astro/index.js';
+import { rev } from '../astro/math.js';
 import { Temporal } from '@js-temporal/polyfill';
 
 export const pad2 = (n) => String(n).padStart(2, '0');
@@ -9,6 +10,16 @@ export function fmtDeg(x) {
   let d = Math.floor(x), m = Math.round((x - d) * 60);
   if (m === 60) { d += 1; m = 0; }
   return `${d}°${pad2(m)}′`;
+}
+
+/** Sidereal longitude, rounded to the nearest arcsecond with sign-boundary carry. */
+export function fmtLongitudeDms(lon) {
+  if (!Number.isFinite(lon)) throw new RangeError('Longitude must be finite.');
+  const seconds = Math.round(rev(lon) * 3600) % 1296000;
+  const sign = Math.floor(seconds / 108000);
+  const degree = Math.floor(seconds / 3600) % 30;
+  const minute = Math.floor(seconds / 60) % 60;
+  return `${RASHIS[sign].name} ${pad2(degree)}°${pad2(minute)}′${pad2(seconds % 60)}″`;
 }
 
 export const fmtClock = (ms, timeZone) => new Date(ms).toLocaleTimeString(undefined, { timeZone, hour: '2-digit', minute: '2-digit', second: '2-digit' });

@@ -34,7 +34,9 @@ src/
     nodes.js                Mean Rahu
     ephemeris.js            tropicalLongitude(key, jd): one entry point for every body
     ascendant.js            Local sidereal time and tropical ascendant
+    bhavas.js               Sripati house boundaries and numerical Placidus cusps
     ayanamsa.js             AYANAMSAS list and ayanamsaFunction(spec)
+    trueLahiri.js           Spica-based ayanamsa: Hipparcos-2 proper motion, IAU 2006 precession
     zodiac.js               Rashi / nakshatra / pada division, whole-sign houses
     search.js               findNextChange and refine (bisection to one minute)
     panchang.js             Tithi, karana, nakshatra, yoga and their end times
@@ -56,6 +58,7 @@ src/
       chartSettings.js      Chart style, house 1 for each chart, outer planets
       ayanamsa.js           Ayanamsa list and custom value
       appearance.js         Theme and display
+      chalit.js             Chalit overlay, house system and independent Ascendant position
     charts/                 Pure renderers: model in, SVG string out
       index.js              RENDERERS registry and renderChart(style, model)
       models.js             positions + settings -> chart models and captions
@@ -124,14 +127,49 @@ Sidereal longitude is `tropical − ayanamsa(jd)`.
 
 ### Ayanamsa
 
-Each system is a J2000 value that advances at 50.2888″ per year:
-`ayanamsa(jd) = j2000 + (jd − 2451545) × rate`. To add a system, add one object to `AYANAMSAS` in `src/astro/ayanamsa.js`.
-The settings list, the URL validation and the tests pick it up automatically.
+Traditional Lahiri, Raman, Yukteshwar and custom values use a J2000 value that advances at 50.2888″ per year:
+`ayanamsa(jd) = j2000 + (jd − 2451545) × rate`. `AYANAMSAS` entries have either a `j2000` value or a date-dependent
+`calculate(jd)` function. The list is in UI display order; URL defaults explicitly preserve `lahiri` independently.
+
+True Lahiri (`true-lahiri`) computes Spica's tropical longitude minus 180 degrees. Its ICRS/J2000 position and
+proper motion come from [SIMBAD / Hipparcos-2, HIP 65474](https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=Spica).
+The proper-motion right-ascension component already includes cos(declination). Propagate the direction vector, then
+rotate to the mean ecliptic of date using IAU 2006 Fukushima-Williams precession with ICRS frame bias
+([IAU SOFA model documentation](https://www.iausofa.org/current-software)). This is a geometric stellar anchor:
+annual aberration, nutation, stellar parallax and perspective acceleration are not included. Test dates from 1800
+through 2100 agree with Swiss Ephemeris 2.10.03 `SIDM_TRUE_CITRA`, `FLG_MOSEPH | FLG_NONUT | FLG_TRUEPOS`
+within 0.05 arcsecond. Swiss Ephemeris is used only as an independent development reference and is not a dependency.
+
+True Lahiri appears before **Trad. Lahiri (Chitrapaksha)** in the control. The original `lahiri` algorithm, custom
+values and default are unchanged. Planets, Ascendant, panchang, transit searches and Chalit calculations all obtain
+the selected ayanamsa from the same configured sky.
 
 ### Ascendant
 
 The local sidereal time is `LST = 280.46061837° + 360.98564736629° × (jd − J2000) + longitude`. The ascendant is then
 `atan2(cos LST, −(sin LST·cos ε + tan φ·sin ε))`. Latitude is limited to ±66° because the ascendant is undefined near the poles.
+
+### Chalit house boundaries
+
+`sky.bhavas(jd, lat, lon, system, position)` returns `{ system, position, boundaries, houses, error }`. `boundaries[0..11]` are
+sidereal starts of houses 1..12. Calculations use the same local sidereal time, obliquity and configured
+ayanamsa as the Ascendant.
+
+- **Sripati:** trisect the ecliptic arcs between ASC, IC, DSC and MC (Porphyry) to obtain bhava madhyas.
+  House starts bisect the forward arc from the preceding madhya to the current one.
+- **Placidus:** solve the semi-arc equations in right ascension by bisection. Above the horizon,
+  `RA - ARMC = f * semiDay`; below it, `RA - ARMC = 180 - f * (180 - semiDay)`, with `f` equal to
+  one-third or two-thirds. Opposite cusps differ by 180 degrees. ASC and MC start houses 1 and 10.
+- Calculate tropical geometry first, then subtract the selected ayanamsa. Placidus does not automatically
+  change ayanamsa; this is a house-boundary overlay, not a complete KP interpretation.
+- `position` can independently be `start` (calculated divisions are boundaries) or `middle` (calculated
+  divisions are madhyas and boundaries bisect adjacent divisions). Omission preserves traditional defaults:
+  Sripati middle, Placidus start. Other pairings are explicitly labelled as modified conventions in the UI.
+- At polar latitudes or if the numerical solution fails, return empty boundaries and an explicit error.
+  The controls and shared chart legend show the warning; there is no fallback to another system.
+- `houses` contains twelve `{ house, start, cusp, middle, end }` records, or is empty when unavailable.
+  Cusp preserves the sidereal calculated division (madhya in Middle, house start in Start); Middle is the
+  forward-arc midpoint of Start and End. End equals the next house's Start, including the house-12 wrap.
 
 ### Event search
 
@@ -173,6 +211,7 @@ All renderers take the same model, built in `charts/models.js`:
   grahas,        // positions incl. key, abbr, rashi, degree, lon, retro
   ascendant,     // { lon, rashi, degree }
   moonLon,       // highlights the Moon's nakshatra on the clock
+  bhavas,        // null, or { system, position, boundaries, houses, error: null } for Chalit overlays
   house1,        // sign index that is house 1
   tint,          // fill for house 1
   ref,           // clock only: longitude drawn at 9 o'clock
@@ -190,6 +229,21 @@ All renderers take the same model, built in `charts/models.js`:
 
 Each chart shows the ascendant as a "La" chip, so the true Lagna stays visible even when house 1 is a chosen rashi.
 
+Chalit boundaries are optional and do not reassign or duplicate planet chips. The clock uses angular longitude.
+North Indian charts draw kumkum-red dashed rays inside the polygon containing each calculated boundary's sign.
+Rays originate at the chart centre for diamond regions or the inner junction for triangles. Map 0..30 degrees
+counter-clockwise along the opposite outer edges (two edges for diamonds, one for triangles), then join that
+point to the inner junction. B1–B12 labels sit near the outer ends; tooltips and data attributes retain the calculated
+start longitudes. This is a schematic degree mapping, not a classification of the underlying Rashi chips. The
+chosen house-1 sign controls the sign-to-polygon mapping independently in the Lagna and Moon charts.
+A gold Lagna reference uses the same degree-to-edge projection as the dashed boundaries. In Start mode,
+its dot coincides with B1; in Middle mode a solid gold ray marks the first calculated madhya (exact Lagna).
+Neither convention replaces the Lagna with the rashi midpoint. The La chip stays schematic and planet
+chips are not moved. Middle refers to bhava madhya, not an assertion that unequal adjacent cusp gaps
+have the same width.
+South and East charts map each sign's 0..30 degrees to its polygon's left-to-right span and retain dashed vertical
+slices. Lagna and Moon charts share the same geographic Chalit data, not Moon-relative house calculations.
+
 To add a chart style, write `renderX(model)` in `src/ui/charts/x.js` and register it in `charts/index.js`. Then add the option in
 `controls/chartSettings.js` and the id in `CHOICES.chart` in `ui/state.js`.
 
@@ -201,13 +255,16 @@ To add a chart style, write `renderX(model)` in `src/ui/charts/x.js` and registe
 | `lagna` | `now`, `0`–`11` (Mesha–Meena) |
 | `moon` | `transit`, `0`–`11` |
 | `outer` | `no`, `yes` |
-| `ayan` | `lahiri`, `raman`, `yukteshwar`, `custom` (+ `ayanval`) |
+| `ayan` | `lahiri` (default), `true-lahiri`, `raman`, `yukteshwar`, `custom` (+ `ayanval`) |
 | `theme` | `day`, `night`, `auto` |
 | `style` | `minimal`, `neumorphism`, `neubrutalism`, `glass`, `claymorphism` |
 | `display` | `auto`, `mobile`, `tablet`, `desktop` |
 | `table` | `default`, `weekly`, `monthly`, `yearly` |
 | `levels` | `pada`, `nakshatra`, `rashi` |
 | `stations` | `yes`, `no` |
+| `chalit` | `no`, `yes` |
+| `chalitType` | `sripati`, `placidus` |
+| `chalitPosition` | `middle`, `start`; missing/invalid values use the system's traditional default |
 | `lat`, `lon`, `place`, `timeZone` | coordinates, label and IANA zone; default is the capital of the device time zone's country |
 
 Invalid values fall back to defaults, and default values are left out of the URL. The shown moment is not stored.
@@ -236,6 +293,7 @@ npm test
 | Suite | Covers |
 |---|---|
 | `test/astro.test.js` | Positions against published values, Jupiter's 2024 ingress, Mercury's 2024 stations, the Moon's rashi rate, ayanamsa offsets, panchang |
+| `test/bhavas.test.js` | Published Placidus cusps, semi-arc equations, Sripati midpoints, hemispheres, oppositions, ayanamsa, time/place updates and polar errors |
 | `test/charts.test.js` | Every style renders one chip per graha plus the Lagna; a chosen rashi is house 1 |
 | `test/format.test.js` | Degree formatting, calendar-aware month and year steps |
 | `test/state.test.js` | URL validation, default place from the time zone, change notifications |

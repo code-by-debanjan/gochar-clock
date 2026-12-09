@@ -1,7 +1,7 @@
 // East Indian chart: signs are fixed. Mesha is the top middle box and signs run
 // counter-clockwise; each corner square is split diagonally into two signs.
 import { RASHIS, houseOf } from '../../astro/index.js';
-import { svgOpen, pathFrom, centroid, lerp, f2, itemsInSign, renderItems, textBlock } from './shared.js';
+import { svgOpen, pathFrom, centroid, lerp, f2, itemsInSign, renderItems, textBlock, bhavasInSign } from './shared.js';
 
 const S = 400, a = S / 3, b = (2 * S) / 3;
 /** Region polygon of each sign, Mesha (0) to Meena (11). */
@@ -30,23 +30,26 @@ function rightAngle(poly) {
 
 export function renderEast(model) {
   let s = svgOpen('-8 -8 416 416', model.label);
+  let overlays = '', content = '';
   EAST_REGIONS.forEach((poly, sign) => {
     const house = houseOf(sign, model.house1);
     const box = poly.length === 4;
     const items = itemsInSign(model, sign);
     s += `<path d="${pathFrom(poly)}" fill="${house === 1 ? model.tint : box ? 'var(--ring-a)' : 'var(--surface)'}" stroke="var(--line)" stroke-width="1.2"><title>${RASHIS[sign].name}: house ${house}</title></path>`;
+    overlays += bhavasInSign(model, sign, poly);
     const label = (x, y) => `<text x="${f2(x)}" y="${f2(y)}" text-anchor="middle" font-size="10" fill="var(--muted)">${RASHIS[sign].name}</text>`;
     if (box) {
       const [cx, cy] = centroid(poly);
-      s += label(cx, cy - 40) + renderItems(items, cx, cy + 4, 2);
+      content += label(cx, cy - 40) + renderItems(items, cx, cy + 4, 2);
     } else {
       // Stack label and chips (one per row) as a block centred near the right-angle corner.
       const [ax, ay] = lerp(centroid(poly), rightAngle(poly), 0.25);
       const blockH = 14 + items.length * 17;
       const top = ay - blockH / 2;
-      s += label(ax, top + 10) + renderItems(items, ax, top + 14 + (items.length * 17) / 2, 1);
+      content += label(ax, top + 10) + renderItems(items, ax, top + 14 + (items.length * 17) / 2, 1);
     }
   });
+  s += overlays + content;
   s += `<rect x="${a}" y="${a}" width="${a}" height="${a}" fill="var(--disc)" stroke="var(--line)" stroke-width="1.2"/>`;
   s += textBlock(model.info.map((l) => ({ ...l, size: Math.min(l.size || 13, l.deva ? 26 : 20) })), S / 2, S / 2, a - 14);
   return s + '</svg>';

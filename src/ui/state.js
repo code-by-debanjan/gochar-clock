@@ -6,13 +6,13 @@ import tzLookup from '@photostructure/tz-lookup';
 
 const RASHI_IDS = Array.from({ length: 12 }, (_, i) => String(i));
 
-/** Allowed values for each persisted setting; the first is the default. */
+/** Allowed persisted values; the first is the default, except for system-dependent Chalit position. */
 export const CHOICES = {
   chart:    ['clock', 'north', 'south', 'east'],
   lagna:    ['now', ...RASHI_IDS],
   moon:     ['transit', ...RASHI_IDS],
   outer:    ['no', 'yes'],
-  ayan:     [...AYANAMSAS.map((a) => a.id), 'custom'],
+  ayan:     ['lahiri', ...AYANAMSAS.filter((a) => a.id !== 'lahiri').map((a) => a.id), 'custom'],
   theme:    ['day', 'night', 'auto'],
   style:    STYLE_IDS,
   display:  ['auto', 'mobile', 'tablet', 'desktop'],
@@ -21,6 +21,9 @@ export const CHOICES = {
   stations: ['yes', 'no'],
   scroll:   ['no', 'yes'],
   scrollUnit: ['day', 'week', 'month', 'year'],
+  chalit: ['no', 'yes'],
+  chalitType: ['sripati', 'placidus'],
+  chalitPosition: ['middle', 'start'],
 };
 
 export const timeZoneForCoordinates = (lat, lon) => tzLookup(lat, lon);
@@ -60,6 +63,9 @@ function readParams(search, timeZone) {
     const v = p.get(key);
     out[key] = allowed.includes(v) ? v : allowed[0];
   }
+  if (!CHOICES.chalitPosition.includes(p.get('chalitPosition'))) {
+    out.chalitPosition = out.chalitType === 'placidus' ? 'start' : 'middle';
+  }
   const num = (k, lo, hi) => { const x = parseFloat(p.get(k)); return Number.isFinite(x) && x >= lo && x <= hi ? x : null; };
   const lat = num('lat', -66, 66), lon = num('lon', -180, 180);
   if (lat != null && lon != null) Object.assign(out, { lat, lon, place: p.get('place') || '',
@@ -89,6 +95,7 @@ export function createStore(search = typeof location !== 'undefined' ? location.
         if (k === 'lat' || k === 'lon') p.set(k, v.toFixed(4));
         else if (k === 'ayanval') { if (state.ayan === 'custom') p.set(k, v); }
         else if (k === 'scrollStep') { if (v !== 1) p.set(k, v); }
+        else if (k === 'chalitPosition') { if (v !== (state.chalitType === 'placidus' ? 'start' : 'middle')) p.set(k, v); }
         else if (k === 'place' || k === 'timeZone') { if (v) p.set(k, v); }
         else if (v !== CHOICES[k][0]) p.set(k, v); // keep URLs short: omit defaults
       }

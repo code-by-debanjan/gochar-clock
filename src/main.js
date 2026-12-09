@@ -8,6 +8,7 @@ import { mountPlace } from './ui/controls/place.js';
 import { mountChartSettings } from './ui/controls/chartSettings.js';
 import { mountAyanamsa } from './ui/controls/ayanamsa.js';
 import { mountAppearance } from './ui/controls/appearance.js';
+import { mountChalit } from './ui/controls/chalit.js';
 import { renderChart, buildChartModels, chartCaptions } from './ui/charts/index.js';
 import { mountStatus } from './ui/panels/status.js';
 import { renderPanchang } from './ui/panels/panchang.js';
@@ -55,6 +56,7 @@ mountPlace(settings, store);
 mountChartSettings(settings, store);
 const ayanamsa = mountAyanamsa(settings, store);
 mountAppearance(settings, store);
+const chalit = mountChalit(settings, store);
 layout();
 const status = mountStatus($('status'));
 const grahas = mountGrahaSection($('grahas'), store, getSky);
@@ -86,8 +88,10 @@ function render(now) {
 
   const positions = sky.positions(jd, state.lat, state.lon);
   const ayanDeg = sky.ayanamsa(jd);
-  const models = buildChartModels(positions, state, { ayanamsaName: sky.ayanamsaName, ayanamsaDeg: ayanDeg });
-  const captions = chartCaptions(state, models.house1);
+  const bhavas = state.chalit === 'yes' ? sky.bhavas(jd, state.lat, state.lon, state.chalitType, state.chalitPosition) : null;
+  chalit.showError(bhavas?.error);
+  const models = buildChartModels(positions, state, { ayanamsaName: sky.ayanamsaName, ayanamsaDeg: ayanDeg, bhavas });
+  const captions = chartCaptions(state, models.house1, bhavas);
   const isClock = state.chart === 'clock';
 
   $('charts').classList.toggle('single-chart', isClock);
@@ -96,6 +100,8 @@ function render(now) {
   $('moonChart').innerHTML = isClock ? '' : renderChart(state.chart, models.moon);
   $('lagnaCaption').textContent = captions.lagna;
   $('moonCaption').textContent = captions.moon;
+  $('chalitLegend').textContent = captions.chalit;
+  $('chalitLegend').hidden = !captions.chalit;
 
   renderPanchang($('panchang'), { panchang: sky.panchang(jd), ends: upcoming.ends, ms: state.t, jd, timeZone: state.timeZone });
   grahas.renderSnapshot({ positions, nextSign: upcoming.nextSign, house1: models.house1, jd, timeZone: state.timeZone });

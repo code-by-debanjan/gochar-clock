@@ -24,6 +24,8 @@
 
     <div class="status" id="status"></div>
 
+    <p class="hint chalit-legend" id="chalitLegend" hidden></p>
+
     <section class="charts" id="charts" aria-label="Charts">
       <figure>
         <figcaption><h2>From the Lagna</h2><p id="lagnaCaption"></p></figcaption>
@@ -45,7 +47,8 @@
     <footer>
       Positions are computed in your browser from orbital elements (Paul Schlyter's method, typically within a few
       arcminutes for the planets) and shifted into the sidereal zodiac with the ayanamsa you choose. Rahu and Ketu use the
-      mean node. Houses are whole-sign. City search uses the free Open-Meteo geocoding service. The weekday shown is the
+      mean node. Base houses are whole-sign, with optional Sripati or Placidus Chalit boundary markers.
+      City search uses the free Open-Meteo geocoding service. The weekday shown is the
       civil day; the traditional vara begins at sunrise. Use it for study and curiosity, and check an ephemeris for
       precise muhurta work.
     </footer>

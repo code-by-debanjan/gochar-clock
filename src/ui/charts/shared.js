@@ -12,6 +12,41 @@ export const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1])
 export const svgOpen = (viewBox, label) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" role="img" aria-label="${esc(label)}">`;
 
+/** A dashed Chalit boundary, with the exact sidereal longitude available as a tooltip. */
+export function bhavaMarker(model, house, lon, [x1, y1], [x2, y2], [lx, ly]) {
+  const sign = Math.floor(lon / 30);
+  const title = `${model.bhavas.system === 'placidus' ? 'Placidus' : 'Sripati'} Chalit B${house} starts: ${RASHIS[sign].name} ${fmtDeg(lon % 30)}`;
+  return `<g class="chalit-boundary" data-house="${house}" data-longitude="${lon}"><title>${esc(title)}</title>`
+    + `<line x1="${f2(x1)}" y1="${f2(y1)}" x2="${f2(x2)}" y2="${f2(y2)}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 3"/>`
+    + `<text x="${f2(lx)}" y="${f2(ly)}" text-anchor="middle" font-size="8" font-weight="700" fill="var(--ink)" stroke="var(--surface)" stroke-width="2.5" paint-order="stroke">B${house}</text></g>`;
+}
+
+/**
+ * South/East charts are schematic, not angular plots. Within each sign polygon a
+ * boundary's x coordinate maps 0..30 degrees left-to-right, regardless of chip layout.
+ */
+export function bhavasInSign(model, sign, poly) {
+  if (!model.bhavas) return '';
+  const xs = poly.map(([x]) => x), minX = Math.min(...xs), maxX = Math.max(...xs);
+  return model.bhavas.boundaries.map((lon, i) => {
+    if (Math.floor(lon / 30) !== sign) return '';
+    const x = minX + (lon % 30) / 30 * (maxX - minX);
+    const ys = [];
+    poly.forEach(([ax, ay], j) => {
+      const [bx, by] = poly[(j + 1) % poly.length];
+      if (ax === bx) {
+        if (Math.abs(x - ax) < 1e-8) ys.push(ay, by);
+      } else if (x >= Math.min(ax, bx) && x <= Math.max(ax, bx)) {
+        ys.push(ay + (by - ay) * (x - ax) / (bx - ax));
+      }
+    });
+    const top = Math.min(...ys), bottom = Math.max(...ys);
+    // At a triangle vertex the slice collapses to a point; keep its boundary tick visible.
+    const half = Math.max(4, (bottom - top) / 2), mid = (top + bottom) / 2;
+    return bhavaMarker(model, i + 1, lon, [x, mid - half], [x, mid + half], [x, bottom - 4]);
+  }).join('');
+}
+
 /** Stack of centred text lines, vertically centred on cy. line: {text,size,weight,fill,deva}.
  *  Lines shrink so that none is wider than maxWidth (an estimate from character count). */
 export function textBlock(lines, cx, cy, maxWidth = Infinity) {

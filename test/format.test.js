@@ -1,11 +1,19 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fmtDeg, fmtClock, fmtZonedTime, shiftTime, toDateInput, toLocalInput, parseDateInput, parseLocalInput, weekday } from '../src/ui/format.js';
+import { fmtDeg, fmtLongitudeDms, fmtClock, fmtZonedTime, shiftTime, toDateInput, toLocalInput, parseDateInput, parseLocalInput, weekday } from '../src/ui/format.js';
 import { defaultRange } from '../src/ui/panels/transitRange.js';
 
 test('degrees format as D°MM′ and roll over at 60′', () => {
   assert.equal(fmtDeg(12.5), '12°30′');
   assert.equal(fmtDeg(3.9999), '4°00′');
+});
+
+test('longitude DMS includes the sign and carries seconds through minutes, degrees and signs', () => {
+  assert.equal(fmtLongitudeDms(42 + 34 / 60 + 56 / 3600), 'Vrishabha 12°34′56″');
+  assert.equal(fmtLongitudeDms(12 + 59 / 60 + 59.9 / 3600), 'Mesha 13°00′00″');
+  assert.equal(fmtLongitudeDms(29 + 59 / 60 + 59.9 / 3600), 'Vrishabha 00°00′00″');
+  assert.equal(fmtLongitudeDms(359 + 59 / 60 + 59.9 / 3600), 'Mesha 00°00′00″');
+  assert.equal(fmtLongitudeDms(-1 / 3600), 'Meena 29°59′59″');
 });
 
 test('month and year steps are calendar-aware', () => {

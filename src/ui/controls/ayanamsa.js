@@ -15,10 +15,14 @@ export function mountAyanamsa(container, store) {
   });
   const customField = field('Value on 1 Jan 2000, in degrees', custom);
   const now = h('p', { class: 'hint' });
+  const anchor = h('p', { class: 'hint' }, 'Spica (Chitra) stays at 180° sidereal longitude. Uses its proper motion and IAU 2006 precession in the mean ecliptic of date; annual aberration and nutation are excluded.');
 
-  container.append(group('g-ayan', 'Ayanamsa', h('div', { class: 'field-grid' }, field('System', sel), customField), now));
+  container.append(group('g-ayan', 'Ayanamsa', h('div', { class: 'field-grid' }, field('System', sel), customField), now, anchor));
 
-  const sync = (st) => customField.classList.toggle('hidden', st.ayan !== 'custom');
+  const sync = (st) => {
+    customField.classList.toggle('hidden', st.ayan !== 'custom');
+    anchor.hidden = st.ayan !== 'true-lahiri';
+  };
   sync(s);
   store.subscribe((changed, st) => { if (changed.has('ayan')) sync(st); });
 

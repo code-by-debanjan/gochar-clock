@@ -60,7 +60,7 @@ or forced in Appearance → Display.
 ```
 ┌ masthead ──────────────────────────────────────────────┐
 │ [ Moment         ] [ Place        ] [ Ayanamsa       ] │
-│ [ Chart          ] [ Appearance   ]                    │
+│ [ Chart          ] [ Appearance   ] [ Chalit Bhavas  ] │
 │ ● Live                                                 │
 │ [ Lagna chart              ] [ Moon chart            ] │
 │ [ Vara ][ Tithi ][ Nakshatra ][ Yoga ][ Karana ]       │
@@ -82,6 +82,7 @@ Minimal and Neumorphism settings cards use stronger borders in both themes for c
 │ ▶ Chart        │
 │ ▶ Ayanamsa     │
 │ ▶ Appearance   │
+│ ▶ Chalit Bhavas│
 │ [ Lagna chart ]│
 │ [ Moon chart  ]│
 │ [ panchang 2-up]
@@ -106,6 +107,22 @@ Shared conventions:
 - Retrograde is marked with a kumkum-red **R** in square charts and a dashed kumkum ring on the clock.
 - The ascendant always appears as a turmeric "La" chip, even when house 1 is a chosen rashi.
 - The Moon's current nakshatra is tinted on the clock.
+- Ayanamsa lists True Lahiri above Trad. Lahiri (Chitrapaksha), without changing the traditional default.
+  Selecting True Lahiri reveals a note explaining the Spica anchor and geometric mean-ecliptic convention.
+- Chalit Bhavas is off by default. Enabling it activates the house-system and Ascendant-position lists.
+  Both positions are selectable for either system and the choice survives system changes. New/legacy links without a
+  position use traditional defaults (Sripati: middle; Placidus/KP: start). Non-traditional pairings are labelled as
+  modified conventions. This overlay uses the selected ayanamsa, not an implicit KP ayanamsa.
+- Dashed B1–B12 markers indicate Chalit houses. The clock plots their exact sidereal longitudes.
+  North Indian charts use kumkum-red dashed rays, from the chart centre for diamonds or the inner junction for
+  triangles, to each boundary's position in its actual sign. The sign's outer edges run counter-clockwise from
+  0° to 30°; there is no inset border or second fixed grid. Calculated house starts are available on B-label
+  tooltips. A gold dot identifies the exact Lagna longitude, distinct from the schematic La chip.
+  In Start mode it coincides with B1; in Middle mode a solid gold ray identifies Bhava 1 madhya, while
+  B1 and B2 remain that house's boundaries. South and East charts retain the 0°–30° left-to-right
+  slices within sign polygons. Chips retain their Rashi placement, without duplication. Both charts use the same
+  geographic Ascendant-based Chalit data, regardless of the chosen Lagna or Moon house-1 sign. The legend explains this.
+- If houses cannot be calculated, omit Chalit markers and show an explicit warning; never silently change systems.
 
 ## Components
 

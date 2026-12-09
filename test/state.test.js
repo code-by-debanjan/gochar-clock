@@ -92,3 +92,33 @@ test('invalid scroll settings fall back to a positive whole-day step', () => {
     assert.deepEqual([state.scroll, state.scrollStep, state.scrollUnit], ['no', 1, 'day']);
   }
 });
+
+test('Chalit overlay is opt-in and validates shareable house-system choices', () => {
+  const defaults = createStore('').state;
+  assert.deepEqual([defaults.chalit, defaults.chalitType], ['no', 'sripati']);
+  const shared = createStore('?chalit=yes&chalitType=placidus').state;
+  assert.deepEqual([shared.chalit, shared.chalitType], ['yes', 'placidus']);
+  const invalid = createStore('?chalit=maybe&chalitType=equal').state;
+  assert.deepEqual([invalid.chalit, invalid.chalitType], ['no', 'sripati']);
+});
+
+test('Chalit position is independently shareable while old links keep traditional defaults', () => {
+  for (const system of ['sripati', 'placidus']) {
+    const traditional = system === 'placidus' ? 'start' : 'middle';
+    assert.equal(createStore(`?chalitType=${system}`).state.chalitPosition, traditional);
+    assert.equal(createStore(`?chalitType=${system}&chalitPosition=invalid`).state.chalitPosition, traditional);
+    for (const position of ['middle', 'start']) {
+      const store = createStore(`?chalit=yes&chalitType=${system}&chalitPosition=${position}`);
+      assert.equal(store.state.chalitPosition, position);
+      store.set({ chalitType: system === 'placidus' ? 'sripati' : 'placidus' });
+      assert.equal(store.state.chalitPosition, position);
+    }
+  }
+});
+
+test('True Lahiri links are accepted without changing the existing default or legacy Lahiri links', () => {
+  assert.equal(createStore('').state.ayan, 'lahiri');
+  assert.equal(createStore('?ayan=lahiri').state.ayan, 'lahiri');
+  assert.equal(createStore('?ayan=true-lahiri').state.ayan, 'true-lahiri');
+  assert.equal(createStore('?ayan=invalid').state.ayan, 'lahiri');
+});
