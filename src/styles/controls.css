@@ -10,6 +10,7 @@
 .field-hint, .hint { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
 .field-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-top: 10px; }
 .field-row .field { flex: 1 1 160px; }
+#chalitFields { align-items: flex-start; }
 .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px 12px; }
 .step-grid { display: grid; gap: 6px; }
 .step-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }

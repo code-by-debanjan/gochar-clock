@@ -73,6 +73,7 @@ or forced in Appearance → Display.
 share a height and use a style-specific decorative pattern in unused space. The charts stay side by side, and the
 panchang uses three columns.
 Minimal and Neumorphism settings cards use stronger borders in both themes for clearer separation.
+Chalit dropdown fields align at the top so the position hint does not push the chart-type dropdown down.
 
 **Mobile**
 ```
