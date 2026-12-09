@@ -38,6 +38,7 @@ change. To add a design, add a CSS file there, import it in `main.css` and add i
 | `--turmeric` | `#B97C0C` | `#F0B43C` | Lagna, house numbers, masthead |
 | `--peacock` | `#1B6F6F` | `#5CC2BC` | Primary action, live indicator |
 | `--kumkum` | `#B3262E` | `#F2747A` | Retrograde, errors |
+| `--lagna-line` | `#1E40AF` deep blue | `#7899FF` night-adjusted blue | B1/Lagna line in Chalit Start mode |
 | `--moon-soft` | translucent blue | translucent blue | House 1 of the Moon chart |
 
 Each graha has a fixed colour with a contrasting ink, set in `src/ui/charts/palette.js`. The colours follow traditional
@@ -119,6 +120,8 @@ Shared conventions:
   position use traditional defaults (Sripati: middle; Placidus/KP: start). Non-traditional pairings are labelled as
   modified conventions. This overlay uses the selected ayanamsa, not an implicit KP ayanamsa.
 - Red dashed B1–B12 markers and red labels indicate Chalit houses in every style, including the clock.
+  In Start mode only the B1 line changes to deep blue (brighter in Night theme), identifying the coincident
+  exact Lagna; all labels and B2–B12 lines stay red. Middle mode and gold Lagna references are unchanged.
   The clock plots their exact sidereal longitudes.
   North Indian charts use kumkum-red dashed rays, from the chart centre for diamonds or the inner junction for
   triangles, to each boundary's position in its actual sign. The sign's outer edges run counter-clockwise from
@@ -134,6 +137,9 @@ Shared conventions:
 - If houses cannot be calculated, omit Chalit markers and show an explicit warning; never silently change systems.
 
 ## Components
+
+The browser tab uses `public/favicon.svg`: an indigo clock face with a gold zodiac-style ring.
+Vite rewrites its HTML link relative to the build base so it also loads under the GitHub Pages repository path.
 
 | Component | Behaviour |
 |---|---|

@@ -15,9 +15,10 @@ export const svgOpen = (viewBox, label) =>
 /** A dashed Chalit boundary, with the exact sidereal longitude available as a tooltip. */
 export function bhavaMarker(model, house, lon, [x1, y1], [x2, y2], [lx, ly]) {
   const sign = Math.floor(lon / 30);
+  const stroke = house === 1 && model.bhavas.position === 'start' ? 'var(--lagna-line)' : 'var(--kumkum)';
   const title = `${model.bhavas.system === 'placidus' ? 'Placidus' : 'Sripati'} Chalit B${house} starts: ${RASHIS[sign].name} ${fmtDeg(lon % 30)}`;
   return `<g class="chalit-boundary" data-house="${house}" data-longitude="${lon}"><title>${esc(title)}</title>`
-    + `<line x1="${f2(x1)}" y1="${f2(y1)}" x2="${f2(x2)}" y2="${f2(y2)}" stroke="var(--kumkum)" stroke-width="1.5" stroke-dasharray="4 3"/>`
+    + `<line x1="${f2(x1)}" y1="${f2(y1)}" x2="${f2(x2)}" y2="${f2(y2)}" stroke="${stroke}" stroke-width="1.5" stroke-dasharray="4 3"/>`
     + `<text x="${f2(lx)}" y="${f2(ly)}" text-anchor="middle" font-size="8" font-weight="700" fill="var(--kumkum)" stroke="var(--surface)" stroke-width="2.5" paint-order="stroke">B${house}</text></g>`;
 }
 
