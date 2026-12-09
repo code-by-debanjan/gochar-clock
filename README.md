@@ -135,3 +135,7 @@ arcminutes, and within about 1° for Pluto between 1800 and 2100. Rahu and Ketu 
 whole-sign houses, with optional Sripati/Placidus Chalit boundary overlays using the engine's approximate sidereal
 time and obliquity. Placidus cusps are solved numerically; polar calculations are explicitly unavailable.
 This is fine for study and for transit timing to the hour. For muhurta-grade precision, check a professional ephemeris.
+
+## License
+
+Licensed under the [MIT License](LICENSE).
